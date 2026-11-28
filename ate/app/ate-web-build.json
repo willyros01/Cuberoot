@@ -2,17 +2,17 @@
   "app": "ATE",
   "platform": "web",
   "version": "0.8.9",
-  "build": 31,
-  "source_sha": "2b4b6b870cd2867ff82905b9da5d438d6bffc54d",
-  "run_id": 46117055485,
+  "build": 32,
+  "source_sha": "5c30b533f0c5f9d1f932959a36720b733dfaa80e",
+  "run_id": 46197787530,
   "files": {
     "THIRD-PARTY-NOTICES.txt": {
       "bytes": 256828,
       "sha256": "aaa448855e6e2d51febcbebcbc8fa243004b050729694a35bd74e814c10942a9"
     },
     "app.js": {
-      "bytes": 1381799,
-      "sha256": "951b9f426aaf382cb04466e3df21fe1ab1698e37178c3eef452b224824efa238"
+      "bytes": 1382029,
+      "sha256": "4244d4cc5772b37fb1abe4eac7e5f536bcb6af1250d0b9fe97635f0ba43e8bc3"
     },
     "app.js.LEGAL.txt": {
       "bytes": 120,
@@ -20,7 +20,7 @@
     },
     "index.html": {
       "bytes": 68783,
-      "sha256": "bf8d5e2c834dbcacd7952c1eb5dff817d904908329363a9eb16314a0450ea473"
+      "sha256": "a2323748d02c7109a0f24270d551dbbde13681106a4001e487787a2644685062"
     },
     "java-check.js": {
       "bytes": 222077,
