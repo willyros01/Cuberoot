@@ -1,13 +1,13 @@
 {
   "app": "The Marker",
   "channel": "android-test",
-  "version": "1.1.0",
-  "source_sha": "3c1a731c0c7fdee1985b28f24fecb6bd8a40b740",
-  "run_id": 42105510750,
-  "artifact_id": 13452610927,
+  "version": "1.2.0",
+  "source_sha": "c21b8dd546ad2406d4ba5143d45261985bf15931",
+  "run_id": 46311956566,
+  "artifact_id": 15330034296,
   "origin": "github-actions-artifact",
-  "apk_sha256": "464e36e34adf6f22fbb5e7e4977e82524b51eaea5a3c11d73c292336e28bf9ef",
+  "apk_sha256": "4dbde1751ee0538e094d7ba214db7a27b01b318c71fbc712b058a4cdc2303e2f",
   "signer_sha256": "0f0da069f2c8b2842beb4d242415d70069a6bb3137fc90a75e6d1619ad32deff",
-  "apk_bytes": 4351730,
-  "published_at": "2026-11-05T20:44:38.793Z"
+  "apk_bytes": 4352906,
+  "published_at": "2026-11-29T21:26:41.604Z"
 }
