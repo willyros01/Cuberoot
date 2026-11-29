@@ -20,10 +20,9 @@ def footer(c,d):
  c.setStrokeColor(colors.HexColor('#b4c5b8'));c.line(42,42,A4[0]-42,42);c.setFont('ATE',10);c.setFillColor(colors.HexColor('#38564a'));c.drawString(42,26,'CUBEROOT  |  ATE  |  Large-print guide');c.drawRightString(A4[0]-42,26,str(d.page))
 content=json.loads((root/'ate/guide-content.json').read_text())
 for mode,title,name in [('quick','Quick Start Guide','ate-quick-start.pdf'),('full','Full User Guide','ate-user-guide.pdf')]:
- story=[Image(str(root/'ate/assets/icon.png'),90,90,hAlign='LEFT'),Spacer(1,16),Paragraph('Another Text Editor (ATE)',styles['ATETitle']),Paragraph(title,styles['ATEH']),Paragraph('Updated 16 November 2026',styles['ATEBody']),Paragraph('Large print · ATE 0.8.7 · Tabs, Projects and Terms of Use',styles['ATEBody']),Paragraph('iPhone/iPad and universal Mac require a TestFlight invitation. Android APK and the unsigned Windows x64 installer are on Cuberoot. The signed, notarized universal Mac installer is also available.',styles['ATEBody']),Paragraph('Current downloads and online guides: <link href="https://www.cuberoot-systems.com/ate/">www.cuberoot-systems.com/ate/</link>',styles['ATEBody']),PageBreak()]
- story.extend([Paragraph('Your editor controls',styles['ATEH']),Image(str(root/'ate/assets/editor-map.png'),500,275),Paragraph('Mobile editor controls; desktop uses Exit and a native Save dialog.',styles['ATESmall']),Spacer(1,20)])
+ story=[Image(str(root/'ate/assets/icon.png'),90,90,hAlign='LEFT'),Spacer(1,16),Paragraph('Another Text Editor (ATE)',styles['ATETitle']),Paragraph(title,styles['ATEH']),Paragraph('Updated 28 November 2026',styles['ATEBody']),Paragraph('Large print · ATE 0.8.9 · GitHub, grouped tabs and Preview',styles['ATEBody']),Paragraph('Find the web editor and Android, Mac, Windows and Linux downloads on Cuberoot. iPhone/iPad and Mac TestFlight access requires an invitation.',styles['ATEBody']),Paragraph('Current downloads and online guides: <link href="https://www.cuberoot-systems.com/ate/">www.cuberoot-systems.com/ate/</link>',styles['ATEBody']),PageBreak()]
+ story.extend([Paragraph('Your editor controls',styles['ATEH']),Image(str(root/'ate/assets/editor-map.png'),500,275),Paragraph('The controls and save destination depend on the device and active tab.',styles['ATESmall']),Spacer(1,20)])
  for i,(heading,body) in enumerate(content[mode],1):
-  if heading=='Terms, privacy and support':story.append(PageBreak())
   story.append(Paragraph(f'{i}. {heading}',styles['ATEH']))
   soup=BeautifulSoup(body,'html.parser')
   for node in soup.find_all(['p','li','table']):
@@ -32,8 +31,13 @@ for mode,title,name in [('quick','Quick Start Guide','ate-quick-start.pdf'),('fu
     rows=[]
     for tr in node.find_all('tr'):
      cells=tr.find_all(['td','th']);rows.append([Paragraph(clean(x).replace('<td>','').replace('</td>','').replace('<th>','<b>').replace('</th>','</b>'),styles['ATESmall']) for x in cells])
-    cols=len(rows[0]);tab=Table(rows,colWidths=[(A4[0]-90)/cols]*cols,repeatRows=1,hAlign='LEFT');tab.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e2f3e7')),('GRID',(0,0),(-1,-1),1,colors.HexColor('#b4c5b8')),('VALIGN',(0,0),(-1,-1),'TOP'),('PADDING',(0,0),(-1,-1),10)]));story.extend([tab,Spacer(1,16)])
-   elif node.name=='li':story.append(Paragraph('• '+clean(node),styles['ATEBody']))
+    cols=len(rows[0]);width=A4[0]-90
+    widths=[width*.30,width*.70] if rows[0][0].getPlainText()=='Where' else [width/cols]*cols
+    tab=Table(rows,colWidths=widths,repeatRows=1,hAlign='LEFT');tab.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#e2f3e7')),('GRID',(0,0),(-1,-1),1,colors.HexColor('#b4c5b8')),('VALIGN',(0,0),(-1,-1),'TOP'),('PADDING',(0,0),(-1,-1),10)]));story.extend([tab,Spacer(1,16)])
+   elif node.name=='li':
+    parent=node.parent
+    prefix=f'{len(node.find_previous_siblings("li"))+1}. ' if parent.name=='ol' else '• '
+    story.append(Paragraph(prefix+clean(node),styles['ATEBody']))
    else:story.append(Paragraph(clean(node),styles['ATEBody']))
  doc=SimpleDocTemplate(str(root/'guides/ate'/name),pagesize=A4,rightMargin=45,leftMargin=45,topMargin=45,bottomMargin=60,title='ATE - '+title,author='Cuberoot Systems Architects')
  doc.build(story,onFirstPage=footer,onLaterPages=footer)
