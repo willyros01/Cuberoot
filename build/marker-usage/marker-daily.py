@@ -7,9 +7,9 @@ own email. The figures come from The Marker's helper on Cloudflare
 (GET /usage-stats): counts only, no golfers' names.
 
 What is counted:
-  - Round setups: each time someone opens "Choose a course" in The Marker,
-    one per person per Toronto day, signed in or guest. Counted from
-    1 Dec 2026 on.
+  - Round setups: each time someone opens "Choose a course" in The Marker;
+    a guest once a Toronto day, a signed-in golfer up to twice, 3+ hours
+    apart. Counted from 1 Dec 2026 on.
   - Cards posted to The Scorecard (members' rounds); a re-posted card once.
   - Golf courses used: from posted cards, and courses picked in a search
     (guest rounds included). A course picked from the saved list or the
@@ -82,7 +82,8 @@ def build(d, day):
         text += [f"{c['name']}: {c['cardsPosted']} posted, {c['searchedPicks']} searched" for c in d["courses"]]
     else:
         text += ["None known."]
-    text += ["", "Round setups: each time someone opens Choose a course, once per person per day,",
+    text += ["", "Round setups: each time someone opens Choose a course; a guest once a day, a signed-in golfer",
+             "up to twice a day, 3+ hours apart;",
              "counted from " + d.get("setupsCountedSince", "2026-12-01") + ". Cards posted: members' cards sent to The Scorecard.",
              "Courses: from posted cards and searches only; a course picked from the saved",
              "list shows only once its card is posted."]
@@ -112,7 +113,7 @@ def build(d, day):
         '<table width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:19px;line-height:1.3">'
         f'<thead><tr style="background:#183452;color:#fff;font-size:16px"><th align="left" {th}>Course</th><th align="right" {th}>Posted</th><th align="right" {th}>Searched</th></tr></thead>'
         f'<tbody>{ctrs}</tbody></table>'
-        '<p style="font-size:17px;line-height:1.45;color:#3d4756;margin:16px 0 0">Round setups: each time someone opens Choose a course, once per person per day, '
+        '<p style="font-size:17px;line-height:1.45;color:#3d4756;margin:16px 0 0">Round setups: each time someone opens Choose a course; a guest once a day, a signed-in golfer up to twice a day, 3+ hours apart; '
         f'counted from {html.escape(d.get("setupsCountedSince", "2026-12-01"))}. Cards posted: members\' cards sent to The Scorecard.</p>'
         '<p style="font-size:17px;line-height:1.45;color:#3d4756;margin:8px 0 0">Courses come from posted cards and searches only. '
         'A course picked from the saved list shows only once its card is posted.</p>'
