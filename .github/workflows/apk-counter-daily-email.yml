@@ -9,7 +9,12 @@ on:
       - '.github/workflows/apk-counter-daily-email.yml'
       - 'build/apk-counter/resend-daily.py'
       - 'build/apk-counter/public-report.py'
+      - 'build/marker-usage/marker-daily.py'
   workflow_dispatch:
+    inputs:
+      report:
+        description: "Which email to send by hand: all, or marker only"
+        default: all
   repository_dispatch:
     types: [apk-email]
 
@@ -31,9 +36,11 @@ jobs:
           python3 -m py_compile build/apk-counter/public-report.py build/apk-counter/resend-daily.py
           python3 build/apk-counter/public-report.py --self-test
           python3 build/apk-counter/resend-daily.py --self-test
+          python3 -m py_compile build/marker-usage/marker-daily.py
+          python3 build/marker-usage/marker-daily.py --self-test
 
   send:
-    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'apk-email')) && github.repository == 'willyros01/Cuberoot' }}
+    if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.report != 'marker') || (github.event_name == 'repository_dispatch' && github.event.action == 'apk-email')) && github.repository == 'willyros01/Cuberoot' }}
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -43,3 +50,18 @@ jobs:
         env:
           CUBEROOT_RESEND_API_KEY: ${{ secrets.CUBEROOT_RESEND_API_KEY }}
         run: python3 build/apk-counter/resend-daily.py
+
+  # The Marker's usage report (Willy, 1 Dec 2026): its own email, sent in the same
+  # daily run, so no new cron-job.org job or secret. Runs apart from the click email:
+  # one failing never stops the other.
+  marker:
+    if: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'repository_dispatch' && github.event.action == 'apk-email')) && github.repository == 'willyros01/Cuberoot' }}
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Send The Marker usage report via Resend
+        env:
+          CUBEROOT_RESEND_API_KEY: ${{ secrets.CUBEROOT_RESEND_API_KEY }}
+        run: python3 build/marker-usage/marker-daily.py
