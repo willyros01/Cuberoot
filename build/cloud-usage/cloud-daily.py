@@ -104,6 +104,10 @@ def usage(token, project, start, end, opener=urllib.request.urlopen):
     for n in set(runs) | set(paid):
         fns[n] = {"runs": int(round(runs.get(n, 0))), "hours": paid.get(n, 0.0) / 3600}
     for n in set(runs1) | set(time1):
+        # A 2nd-generation function reports under BOTH counters (Cloud Run name in lower
+        # case, function name in mixed case): count it once, from Cloud Run's billed time.
+        if n.lower() in fns:
+            continue
         f = fns.setdefault(n, {"runs": 0, "hours": 0.0})
         f["runs"] += int(round(runs1.get(n, 0)))
         f["hours"] += time1.get(n, 0.0) / 3600
@@ -278,9 +282,11 @@ def selftest():
         elif "request_count" in f:
             ts = [{"resource": {"labels": {"service_name": "helpalertsweepv1"}}, "points": [{"value": {"int64Value": str(1440 * k)}}]}]
         elif "execution_count" in f:
-            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"value": {"int64Value": "10"}}]}]
+            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"value": {"int64Value": "10"}}]},
+                  {"resource": {"labels": {"function_name": "helpAlertSweepV1"}}, "points": [{"value": {"int64Value": str(1440 * k)}}]}]
         elif "execution_times" in f:
-            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"value": {"distributionValue": {"count": "10", "mean": 2e9}}}]}]
+            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"value": {"distributionValue": {"count": "10", "mean": 2e9}}}]},
+                  {"resource": {"labels": {"function_name": "helpAlertSweepV1"}}, "points": [{"value": {"distributionValue": {"count": "1440", "mean": 30e9}}}]}]
         elif "read_count" in f:
             ts = [{"resource": {"labels": {"project_id": "fidunio-fef13"}}, "points": [{"value": {"int64Value": str(45000 * k)}}]}]
         else:
@@ -295,6 +301,7 @@ def selftest():
     y = rows[0][1]
     assert y["functions"]["helpalertsweepv1"] == {"runs": 1440, "hours": 12.1}
     assert abs(y["functions"]["oldFn"]["hours"] - 20 / 3600) < 1e-9 and y["db"]["reads"] == 45000
+    assert "helpAlertSweepV1" not in y["functions"] and len(y["functions"]) == 2, "2nd-gen function counted twice"
     text, page, warn = build(rows, d)
     assert len(warn) == 2 and "12.1 paid hours" in warn[0] and "helpalertsweepv1" in warn[0] and "reads 45,000" in warn[1]
     assert "could not be read: Google refused the read (HTTP 403)" in text and "WARNINGS" in page
