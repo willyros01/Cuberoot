@@ -109,13 +109,47 @@ def usage(token, project, start, end, opener=urllib.request.urlopen):
         # case, function name in mixed case): count it once, from Cloud Run's billed time.
         if n.lower() in fns:
             continue
-        f = fns.setdefault(n, {"runs": 0, "hours": 0.0})
+        f = fns.setdefault(n, {"runs": 0, "hours": 0.0, "gen1": True})
         f["runs"] += int(round(runs1.get(n, 0)))
         f["hours"] += time1.get(n, 0.0) / 3600
     db = {}
     for k, m in (("reads", "read_count"), ("writes", "write_count"), ("deletes", "delete_count")):
         db[k] = int(round(sum(g("firestore.googleapis.com/document/" + m, "firestore_instance", "resource.label.project_id").values())))
     return {"functions": fns, "db": db}
+
+
+def per_day(token, project, start, end, gen1, opener=urllib.request.urlopen):
+    """Paid hours per Toronto day in [start, end): {"2026-12-01": hours}. Same counting
+    as usage(): Cloud Run billed time, plus 1st-gen-only functions' running time."""
+    out = {}
+    def add(metric, resource, aligner, keep=None):
+        q = {"filter": f'metric.type="{metric}" AND resource.type="{resource}"',
+             "interval.startTime": start.strftime("%Y-%m-%dT%H:%M:%SZ"), "interval.endTime": end.strftime("%Y-%m-%dT%H:%M:%SZ"),
+             "aggregation.alignmentPeriod": "86400s", "aggregation.perSeriesAligner": aligner, "pageSize": "1000"}
+        tok = None
+        while True:
+            if tok:
+                q["pageToken"] = tok
+            d = call(token, MON.format(p=project) + urllib.parse.urlencode(q), opener)
+            for sr in d.get("timeSeries", []):
+                if keep is not None and sr.get("resource", {}).get("labels", {}).get("function_name") not in keep:
+                    continue
+                for pt in sr.get("points", []):
+                    e = dt.datetime.strptime(pt["interval"]["endTime"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
+                    day = (e.astimezone(TZ) - dt.timedelta(hours=12)).date().isoformat()
+                    v = pt["value"]
+                    if "distributionValue" in v:
+                        x = int(v["distributionValue"].get("count", 0)) * float(v["distributionValue"].get("mean", 0)) / 1e9
+                    else:
+                        x = float(v.get("doubleValue", v.get("int64Value", 0)))
+                    out[day] = out.get(day, 0.0) + x / 3600
+            tok = d.get("nextPageToken")
+            if not tok:
+                return
+    add("run.googleapis.com/container/billable_instance_time", "cloud_run_revision", "ALIGN_SUM")
+    if gen1:
+        add("cloudfunctions.googleapis.com/function/execution_times", "cloud_function", "ALIGN_DELTA", set(gen1))
+    return out
 
 
 def check(u):
@@ -161,6 +195,13 @@ def build(rows, day):
         warn.append(f"All projects: {total:.1f} of about {FREE_HOURS} free paid hours used this month ({pct:.0f}%)")
     text = ["GOOGLE CLOUD DAILY USAGE", f"Day: {day} (Toronto, midnight to midnight)", "Month so far: from the 1st to the end of that day", "", tline, ""]
     text += ["WARNINGS:"] + ["  " + w for w in warn] if warn else ["No warnings."]
+    days = {}
+    for _, _, m, err in rows:
+        for d, h in ((m or {}).get("days") or {}).items():
+            days[d] = days.get(d, 0.0) + h
+    dlist = sorted(days.items())
+    if dlist:
+        text += ["", "PAID HOURS PER DAY THIS MONTH (all projects)"] + [f"  {dt.date.fromisoformat(d).strftime('%b %d')}: {h:6.2f} hours" for d, h in dlist]
     for name, y, m, err in rows:
         text += ["", name]
         if err:
@@ -202,6 +243,14 @@ def build(rows, day):
             parts.append('<p style="font-size:19px;margin:0">No server functions ran this month.</p>')
         parts.append('<p style="font-size:19px;margin:12px 0 0"><b>Database yesterday:</b> ' +
                      " · ".join(f"{k} {y['db'][k]:,} of {FREE[k]:,} free" for k in FREE) + "</p>")
+    dhtml = ""
+    if dlist:
+        drows = "".join(f'<tr style="background:{"#fff" if i % 2 == 0 else "#f3f6fa"}"><td {td}>{dt.date.fromisoformat(d).strftime("%b %d")}</td><td {tdr}>{h:.2f}</td></tr>'
+                        for i, (d, h) in enumerate(dlist))
+        dhtml = ('<h2 style="font-size:24px;margin:28px 0 8px">Paid hours per day this month</h2>'
+                 '<p style="font-size:18px;margin:0 0 8px">All projects together.</p>'
+                 '<table width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:19px;line-height:1.3">'
+                 f'<thead><tr style="background:#183452;color:#fff;font-size:16px"><th align="left" {th}>Day</th><th align="right" {th}>Paid hours</th></tr></thead><tbody>{drows}</tbody></table>')
     wl = ("".join(f'<li style="margin:6px 0">{html.escape(w)}</li>' for w in warn))
     whtml = (f'<div style="background:#fdecea;border:2px solid #a3261b;padding:12px 14px;font-size:20px"><b>WARNINGS</b><ul style="margin:8px 0 0;padding-left:22px">{wl}</ul></div>'
              if warn else '<p style="font-size:21px;font-weight:bold;color:#1d6b35">No warnings.</p>')
@@ -212,7 +261,7 @@ def build(rows, day):
             f'<p style="font-size:21px;margin:0 0 12px;font-weight:bold">{html.escape(day)} · Toronto</p>'
             '<p style="font-size:18px;line-height:1.5;margin:0 0 16px">Yesterday, midnight to midnight Toronto time, and the month so far.</p>'
             + f'<div style="background:#eef4fb;border:2px solid #183452;padding:12px 14px;font-size:21px;margin:0 0 16px"><b>{html.escape(tline)}</b></div>'
-            + whtml + "".join(parts) +
+            + whtml + dhtml + "".join(parts) +
             '<p style="font-size:17px;line-height:1.45;color:#3d4756;margin:24px 0 0">Hours, not dollars: Google\'s billing page shows the dollars. '
             'Read-only: this report only reads Google\'s usage counters.</p></main></body></html>')
     return "\n".join(text) + "\n", page, warn
@@ -226,6 +275,7 @@ def collect(token, now, opener=urllib.request.urlopen):
         try:
             y, m = usage(token, pid, ys, ye, opener), usage(token, pid, ms, me, opener)
             check(y); check(m)
+            m["days"] = per_day(token, pid, ms, me, [n for n, f in m["functions"].items() if f.get("gen1")], opener)
             rows.append((label, y, m, ""))
         except urllib.error.HTTPError as e:
             rows.append((label, None, None, f"Google refused the read (HTTP {e.code})"))
@@ -282,23 +332,32 @@ def selftest():
             raise urllib.error.HTTPError(u, 403, "denied", {}, None)
         q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)
         f = q["filter"][0]
+        endt = q["interval.endTime"][0]
         month = int(q["aggregation.alignmentPeriod"][0][:-1]) > 86400
         k = 3 if month else 1
+        st = dt.datetime.strptime(q["interval.startTime"][0], "%Y-%m-%dT%H:%M:%SZ")
+        en = dt.datetime.strptime(endt, "%Y-%m-%dT%H:%M:%SZ")
+        if not month and (en - st).days > 1:   # the per-day query of the month: 3 days with use (Dec 02-04)
+            ends = [(en - dt.timedelta(days=i)).strftime("%Y-%m-%dT%H:%M:%SZ") for i in (2, 1, 0)]
+            def many(ts):
+                return [{**x, "points": [{**x["points"][0], "interval": {"endTime": e}} for e in ends]} for x in ts]
+        else:
+            many = lambda ts: ts
         if "billable_instance_time" in f:
-            ts = [{"resource": {"labels": {"service_name": "helpalertsweepv1"}}, "points": [{"value": {"doubleValue": 43560.0 * k}}]}]
+            ts = [{"resource": {"labels": {"service_name": "helpalertsweepv1"}}, "points": [{"interval": {"endTime": endt}, "value": {"doubleValue": 43560.0 * k}}]}]
         elif "request_count" in f:
-            ts = [{"resource": {"labels": {"service_name": "helpalertsweepv1"}}, "points": [{"value": {"int64Value": str(1440 * k)}}]}]
+            ts = [{"resource": {"labels": {"service_name": "helpalertsweepv1"}}, "points": [{"interval": {"endTime": endt}, "value": {"int64Value": str(1440 * k)}}]}]
         elif "execution_count" in f:
-            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"value": {"int64Value": "10"}}]},
-                  {"resource": {"labels": {"function_name": "helpAlertSweepV1"}}, "points": [{"value": {"int64Value": str(1440 * k)}}]}]
+            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"interval": {"endTime": endt}, "value": {"int64Value": "10"}}]},
+                  {"resource": {"labels": {"function_name": "helpAlertSweepV1"}}, "points": [{"interval": {"endTime": endt}, "value": {"int64Value": str(1440 * k)}}]}]
         elif "execution_times" in f:
-            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"value": {"distributionValue": {"count": "10", "mean": 2e9}}}]},
-                  {"resource": {"labels": {"function_name": "helpAlertSweepV1"}}, "points": [{"value": {"distributionValue": {"count": "1440", "mean": 30e9}}}]}]
+            ts = [{"resource": {"labels": {"function_name": "oldFn"}}, "points": [{"interval": {"endTime": endt}, "value": {"distributionValue": {"count": "10", "mean": 2e9}}}]},
+                  {"resource": {"labels": {"function_name": "helpAlertSweepV1"}}, "points": [{"interval": {"endTime": endt}, "value": {"distributionValue": {"count": "1440", "mean": 30e9}}}]}]
         elif "read_count" in f:
-            ts = [{"resource": {"labels": {"project_id": "fidunio-fef13"}}, "points": [{"value": {"int64Value": str(45000 * k)}}]}]
+            ts = [{"resource": {"labels": {"project_id": "fidunio-fef13"}}, "points": [{"interval": {"endTime": endt}, "value": {"int64Value": str(45000 * k)}}]}]
         else:
             ts = []
-        return R(json.dumps({"timeSeries": ts}).encode())
+        return R(json.dumps({"timeSeries": many(ts)}).encode())
     now = dt.datetime(2026, 12, 5, 15, 0, tzinfo=dt.timezone.utc)
     day, (ys, ye), (ms, me) = windows(now)
     assert day.isoformat() == "2026-12-04" and ys == dt.datetime(2026, 12, 4, 5, tzinfo=dt.timezone.utc) and ye == dt.datetime(2026, 12, 5, 5, tzinfo=dt.timezone.utc)
@@ -317,6 +376,7 @@ def selftest():
     t2, p2, w2 = build(quiet, d)
     assert not w2 and "No warnings." in t2 and "all projects: 0.00 paid hours" in t2 and "No server functions ran this month." in p2
     assert "<script" not in page
+    assert "PAID HOURS PER DAY THIS MONTH (all projects)" in text and "Dec 02:  12.11 hours" in text and "Dec 04:  12.11 hours" in text and "Dec 01" not in text and "Paid hours per day this month" in page, "daily table"
     assert "Month so far, all projects: 36.31 paid hours of about 50 free (73%)" in text and "of about 50 free" in page, "month total"
     try:
         check({"functions": {"a": {"runs": -1, "hours": 0}}, "db": {"reads": 0, "writes": 0, "deletes": 0}})
