@@ -40,6 +40,7 @@ FROM_EMAIL = "Google Cloud Usage Report <onboarding@resend.dev>"
 TZ = daily.counts.TZ
 FREE = {"reads": 50000, "writes": 20000, "deletes": 20000}   # Firestore free amounts per day
 FN_HOURS_WARN = 1.0
+FREE_HOURS = 50   # about: 180,000 free processor-seconds a month, shared by all projects (1 processor per function)
 MON = "https://monitoring.googleapis.com/v3/projects/{p}/timeSeries?"
 PROJECTS = "https://cloudresourcemanager.googleapis.com/v1/projects?pageSize=200"
 
@@ -153,7 +154,12 @@ def build(rows, day):
     for name, y, m, err in rows:
         if y:
             warn += warnings(name, y)
-    text = ["GOOGLE CLOUD DAILY USAGE", f"Day: {day} (Toronto, midnight to midnight)", "Month so far: from the 1st to the end of that day", ""]
+    total = sum(f["hours"] for _, _, m, err in rows if m and not err for f in m["functions"].values())
+    pct = 100 * total / FREE_HOURS
+    tline = f"Month so far, all projects: {total:.2f} paid hours of about {FREE_HOURS} free ({pct:.0f}%)"
+    if pct >= 80:
+        warn.append(f"All projects: {total:.1f} of about {FREE_HOURS} free paid hours used this month ({pct:.0f}%)")
+    text = ["GOOGLE CLOUD DAILY USAGE", f"Day: {day} (Toronto, midnight to midnight)", "Month so far: from the 1st to the end of that day", "", tline, ""]
     text += ["WARNINGS:"] + ["  " + w for w in warn] if warn else ["No warnings."]
     for name, y, m, err in rows:
         text += ["", name]
@@ -205,6 +211,7 @@ def build(rows, day):
             '<h1 style="font-size:28px;line-height:1.2;margin:8px 0 12px">Google Cloud Daily Usage</h1>'
             f'<p style="font-size:21px;margin:0 0 12px;font-weight:bold">{html.escape(day)} · Toronto</p>'
             '<p style="font-size:18px;line-height:1.5;margin:0 0 16px">Yesterday, midnight to midnight Toronto time, and the month so far.</p>'
+            + f'<div style="background:#eef4fb;border:2px solid #183452;padding:12px 14px;font-size:21px;margin:0 0 16px"><b>{html.escape(tline)}</b></div>'
             + whtml + "".join(parts) +
             '<p style="font-size:17px;line-height:1.45;color:#3d4756;margin:24px 0 0">Hours, not dollars: Google\'s billing page shows the dollars. '
             'Read-only: this report only reads Google\'s usage counters.</p></main></body></html>')
@@ -308,8 +315,9 @@ def selftest():
     assert "12.11 yesterday | 36.31 month so far" in text and "1,440 runs, 12.10 h yesterday | 4,320 runs, 36.30 h month" in text
     quiet = [("X", {"functions": {}, "db": {"reads": 1, "writes": 0, "deletes": 0}}, {"functions": {}, "db": {"reads": 1, "writes": 0, "deletes": 0}}, "")]
     t2, p2, w2 = build(quiet, d)
-    assert not w2 and "No warnings." in t2 and "No server functions ran this month." in p2
+    assert not w2 and "No warnings." in t2 and "all projects: 0.00 paid hours" in t2 and "No server functions ran this month." in p2
     assert "<script" not in page
+    assert "Month so far, all projects: 36.31 paid hours of about 50 free (73%)" in text and "of about 50 free" in page, "month total"
     try:
         check({"functions": {"a": {"runs": -1, "hours": 0}}, "db": {"reads": 0, "writes": 0, "deletes": 0}})
     except ValueError: pass
