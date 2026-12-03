@@ -16,8 +16,8 @@ curl -fsSL --retry 3 "${H[@]}" "$API/artifacts/$ARTIFACT_ID" -o "$TMP/art.json"
 node - "$TMP/run.json" "$TMP/art.json" "$RUN_ID" <<'JS'
 const [run, art] = [2, 3].map((i) => JSON.parse(require("fs").readFileSync(process.argv[i], "utf8")));
 const id = Number(process.argv[4]);
-if (run.path !== ".github/workflows/console-adhoc.yml" || run.head_branch !== "main" || run.repository.full_name !== "willyros01/marker")
-  throw Error("RESULT: not a Console Ad Hoc run of willyros01/marker main");
+if (run.path !== ".github/workflows/console-adhoc.yml" || !["main", "console-build"].includes(run.head_branch) || run.repository.full_name !== "willyros01/marker")
+  throw Error("RESULT: not a Console Ad Hoc run of willyros01/marker");
 if (art.name !== "console-ipa" || art.expired || !art.workflow_run || art.workflow_run.id !== id) throw Error("RESULT: the artifact is not this run's app");
 console.log("PASS: run", id, "commit", run.head_sha.slice(0, 7));
 JS
