@@ -1,0 +1,36 @@
+name: Publish Console app (Ad Hoc)
+
+# Started by willyros01/marker's "Console app (Ad Hoc)" run once Willy's
+# console app is tested and signed. Copies that exact app to /console/.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The marker repository's Console run number"
+        required: true
+      artifact_id:
+        description: "Its console-ipa artifact number"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cuberoot-console
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Publish the signed Console app
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          ARTIFACT_ID: ${{ inputs.artifact_id }}
+        run: bash build/publish-console.sh
