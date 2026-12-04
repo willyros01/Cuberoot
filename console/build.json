@@ -1,11 +1,11 @@
 {
   "app": "Console",
-  "version": "1.1.5",
-  "build": "24",
+  "version": "1.1.6",
+  "build": "26",
   "bundle_id": "io.github.willyros01.console",
-  "source_sha": "6c355bdfe3e52ab424c63260a2732f6d9ade96a1",
+  "source_sha": "7eacfac0faec3c3311fb381ca70642b3b4e3ea3e",
   "expires": "2027-09-27T06:06:02Z",
   "devices": 3,
-  "sha256": "db88e64449cb133a93658083704feb881e9148bf8295b92e6e5b676e7839d7d5",
-  "run_id": 47422852675
+  "sha256": "4f64e261e183c5b1d37811ef8f9cf5ff85eb19f55c7f9ded842a12bc94557be0",
+  "run_id": 47432395734
 }
