@@ -63,6 +63,16 @@ def list_projects(token, opener=urllib.request.urlopen):
             return sorted(out, key=lambda x: x[1].lower())
 
 
+def ends_after(point, start):
+    """True when a point's period ends after `start` (a point ending on it belongs to the period before)."""
+    try:
+        e = dt.datetime.strptime(point["interval"]["endTime"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
+    except (KeyError, ValueError, TypeError):
+        return True   # no end time given: keep it, as before
+    s = start if start.tzinfo else start.replace(tzinfo=dt.timezone.utc)
+    return e > s + dt.timedelta(seconds=1)
+
+
 def series(token, project, metric, resource, group, start, end, opener=urllib.request.urlopen):
     """Sum of a DELTA metric per group label over [start, end) (one bucket)."""
     q = {"filter": f'metric.type="{metric}" AND resource.type="{resource}"',
@@ -83,6 +93,10 @@ def series(token, project, metric, resource, group, start, end, opener=urllib.re
             labels = {**s.get("resource", {}).get("labels", {}), **s.get("metric", {}).get("labels", {})}
             name = labels.get("service_name") or labels.get("function_name") or "database"
             for p in s.get("points", []):
+                # Google can also send the period just before the one asked for (ending on our
+                # start): never ours (3 Dec 2026: Nov 30 was counted in December).
+                if not ends_after(p, start):
+                    continue
                 v = p["value"]
                 if "distributionValue" in v:   # 1st-gen running time: count x mean (nanoseconds)
                     dv = v["distributionValue"]
@@ -135,6 +149,8 @@ def per_day(token, project, start, end, gen1, opener=urllib.request.urlopen):
                 if keep is not None and sr.get("resource", {}).get("labels", {}).get("function_name") not in keep:
                     continue
                 for pt in sr.get("points", []):
+                    if not ends_after(pt, start):
+                        continue   # the day before the month (see series())
                     e = dt.datetime.strptime(pt["interval"]["endTime"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
                     day = (e.astimezone(TZ) - dt.timedelta(hours=12)).date().isoformat()
                     v = pt["value"]
@@ -314,6 +330,11 @@ def main():
 
 
 def selftest():
+    # 3 Dec 2026: a point whose period ends on our start belongs to the period before (Nov 30 in December)
+    st = dt.datetime(2026, 12, 1, 5, 0, tzinfo=dt.timezone.utc)
+    assert not ends_after({"interval": {"endTime": "2026-12-01T05:00:00Z"}}, st)
+    assert ends_after({"interval": {"endTime": "2026-12-02T05:00:00Z"}}, st)
+    assert ends_after({"value": {}}, st)
     class R:
         def __init__(self, b): self.b = b
         def __enter__(self): return self
