@@ -22,6 +22,13 @@ if (art.name !== "console-ipa" || art.expired || !art.workflow_run || art.workfl
 console.log("PASS: run", id, "commit", run.head_sha.slice(0, 7));
 JS
 
+# Which Mac built it (Willy, 4 Dec 2026): the Xcode 27 build goes to /console/,
+# a build from GitHub's ordinary Mac to its own place, /console-regular/.
+curl -fsSL --retry 3 "${H[@]}" "$API/runs/$RUN_ID/jobs" -o "$TMP/jobs.json"
+D="$(node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).jobs.find((x)=>x.name==="build");
+  process.stdout.write(j && (j.labels||[]).includes("xcode-27") ? "console" : "console-regular")' "$TMP/jobs.json")"
+echo "PASS: goes to /$D/"
+
 echo "--- 2. Download and check the signed app"
 curl -fsSL --retry 3 "${H[@]}" "$API/artifacts/$ARTIFACT_ID/zip" -o "$TMP/a.zip"
 unzip -q "$TMP/a.zip" -d "$TMP/a"
@@ -36,12 +43,14 @@ console.log(`PASS: Console ${r.version} build ${r.build}, signed for ${r.devices
 JS
 
 echo "--- 3. Put it on the site"
-mkdir -p console
-cp "$TMP/a/Console.ipa" console/Console.ipa
-cp "$TMP/a/console-build.json" console/build.json
-V="$(node -p 'require("./console/build.json").version')"; B="$(node -p 'require("./console/build.json").build')"
-EXP="$(node -p 'require("./console/build.json").expires.slice(0,10)')"
-cat > console/manifest.plist <<PLIST
+mkdir -p "$D"
+export D
+TITLE="Console"; [ "$D" = console ] || TITLE="Console (ordinary Mac build)"
+cp "$TMP/a/Console.ipa" "$D/Console.ipa"
+cp "$TMP/a/console-build.json" "$D/build.json"
+V="$(node -p 'require("./"+process.env.D+"/build.json").version')"; B="$(node -p 'require("./"+process.env.D+"/build.json").build')"
+EXP="$(node -p 'require("./"+process.env.D+"/build.json").expires.slice(0,10)')"
+cat > "$D/manifest.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -53,7 +62,7 @@ cat > console/manifest.plist <<PLIST
       <array>
         <dict>
           <key>kind</key><string>software-package</string>
-          <key>url</key><string>https://www.cuberoot-systems.com/console/Console.ipa?b=$B</string>
+          <key>url</key><string>https://www.cuberoot-systems.com/$D/Console.ipa?b=$B</string>
         </dict>
       </array>
       <key>metadata</key>
@@ -68,7 +77,7 @@ cat > console/manifest.plist <<PLIST
 </dict>
 </plist>
 PLIST
-cat > console/index.html <<HTML
+cat > "$D/index.html" <<HTML
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -80,19 +89,19 @@ h1{font-size:36px;margin:0 0 18px}
 a.btn{display:block;text-align:center;font-size:30px;font-weight:700;padding:24px;border-radius:14px;background:#1f6fb2;color:#fff;text-decoration:none;margin:24px 0}
 p{margin:0 0 18px}
 </style></head><body>
-<h1>Console</h1>
+<h1>$TITLE</h1>
 <p>Willy's own app. It installs only on his registered iPhone and iPad.</p>
-<a class="btn" href="itms-services://?action=download-manifest&amp;url=https://www.cuberoot-systems.com/console/manifest.plist">Install Console</a>
+<a class="btn" href="itms-services://?action=download-manifest&amp;url=https://www.cuberoot-systems.com/$D/manifest.plist">Install Console</a>
 <p>Version $V, build $B. Works until $EXP.</p>
 <p>Open this page in Safari on the iPhone or iPad.</p>
 </body></html>
 HTML
-grep -qx 'Disallow: /console/' robots.txt || printf 'Disallow: /console/\n' >> robots.txt
-git add console robots.txt
+grep -qx "Disallow: /$D/" robots.txt || printf 'Disallow: /%s/\n' "$D" >> robots.txt
+git add "$D" robots.txt
 if git diff --cached --quiet; then echo "RESULT: this build is already published"; exit 0; fi
 git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-  commit -q -m "Publish Console $V build $B (Ad Hoc, Willy's devices only)"
+  commit -q -m "Publish Console $V build $B to /$D/ (Ad Hoc, Willy's devices only)"
 pushed=0
 for i in 1 2 3; do if git pull -q --rebase origin main && git push -q origin HEAD:main; then pushed=1; break; fi; sleep 5; done
 [ "$pushed" = 1 ] || { echo "RESULT: could not save to the site — nothing published"; exit 1; }
-echo "RESULT: success — Console $V build $B published at https://www.cuberoot-systems.com/console/"
+echo "RESULT: success — Console $V build $B published at https://www.cuberoot-systems.com/$D/"
