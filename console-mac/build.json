@@ -1,0 +1,13 @@
+{
+  "app": "Console",
+  "platform": "mac-universal",
+  "version": "1.1.9",
+  "build": 8,
+  "file": "Console-1.1.9-mac.zip",
+  "sha256": "979620e4f4addf6dad55ac2338034472b94db345375f0f29912e691bd59157ff",
+  "bytes": 1018169,
+  "signature": "developer-id",
+  "notarization": "Accepted",
+  "stapled": true,
+  "builtAt": "2026-12-05T18:11:46.230Z"
+}
