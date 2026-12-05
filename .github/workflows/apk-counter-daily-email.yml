@@ -94,6 +94,12 @@ jobs:
           service_account: cloud-usage-reader@fidunio-fef13.iam.gserviceaccount.com
           token_format: access_token
           access_token_lifetime: 900s
+      - name: FIDUNIO database health check (read-only, manual runs only)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.report == 'cloud' }}
+        continue-on-error: true
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: python3 build/cloud-usage/fidunio-diag.py
       - name: Send the Google Cloud usage report via Resend
         env:
           CUBEROOT_RESEND_API_KEY: ${{ secrets.CUBEROOT_RESEND_API_KEY }}
