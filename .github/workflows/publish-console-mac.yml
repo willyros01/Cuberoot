@@ -1,0 +1,30 @@
+name: Publish Console for the Mac
+
+# Willy, 5 Dec 2026: copies the Developer ID signed, notarized Mac Console from
+# ATE's repo run (workflow "Console app for the Mac") onto /console-mac/.
+# Exact artifact copy only; nothing is built or signed here.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "The clear-page repository's Console Mac run number"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cuberoot-console-mac
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the signed Mac Console
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: bash build/publish-console-mac.sh
