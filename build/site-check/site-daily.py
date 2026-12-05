@@ -140,7 +140,7 @@ def main():
     old = daily.FROM_EMAIL
     daily.FROM_EMAIL = FROM_EMAIL
     try:
-        accepted = daily.send_email(key, f"Cuberoot site check - {date}: {status}", text, "site-check-v1-" + date, html_body=page)
+        accepted = daily.send_email(key, f"Cuberoot site check - {date}: {status}", text, f"site-check-v1-{date}-{status}", html_body=page)
     finally:
         daily.FROM_EMAIL = old
     print(f"PASS: {status}; Resend accepted {date} email ID={accepted}")
