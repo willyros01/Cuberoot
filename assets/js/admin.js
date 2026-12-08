@@ -430,18 +430,82 @@ function knownApps() {
   return list;
 }
 
-// Drive enforces authorization independently of this browser UI. Never change sharing to anyone with the link.
+// Restricted TD files are encrypted before publishing; the private key stays in the unlocked admin vault.
 function restrictedDownloadsTab() {
   if (!state || !kek) return alertBox('error', 'Unlock Publish first.');
-  const link = (url, label) => el('a', { class: 'btn btn-block', href: url, target: '_blank', rel: 'noopener noreferrer', text: label });
-  return el('section', { class: 'stack-lg', 'aria-label': 'Restricted Downloads' },
-    el('div', { class: 'panel form-box' },
-      el('h1', { text: 'Restricted Downloads' }),
-      el('p', { text: 'SAP Transport Desk — installers and illustrated documentation.' }),
-      el('p', { class: 'muted', text: 'Sign in with the Google account authorized for the private download folder. Google Drive verifies access even if someone copies the link.' }),
-      link('https://drive.google.com/drive/folders/1cCbwBicGX2r06NJDF86mw5eSMZHWyko1', 'Open private Transport Desk downloads'),
-      link('https://drive.google.com/file/d/1MvLyAlAhqmKYSOoeD872RsERRkN1w85c/view', 'Open illustrated installation and operations manual'),
-      el('p', { class: 'muted', text: 'Only files present in the private folder are available. Packages still being transferred are not listed as ready.' })));
+  const panel = el('div', { class: 'panel form-box' }, el('h1', { text: 'Restricted Downloads' }),
+    el('p', { text: 'SAP Transport Desk — encrypted installers. No Google Drive account required.' }));
+  const status = el('p', { class: 'muted', role: 'status' });
+  panel.append(status);
+  if (!state.tdDownloads) {
+    const button = el('button', { class: 'btn btn-block', type: 'button', text: 'Enable restricted downloads' });
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      const snapshot = JSON.stringify(state);
+      try {
+        status.textContent = 'Creating your download key…';
+        const pair = await crypto.subtle.generateKey({ name:'RSA-OAEP', modulusLength:3072, publicExponent:new Uint8Array([1,0,1]), hash:'SHA-256' }, true, ['encrypt','decrypt']);
+        const spki = new Uint8Array(await crypto.subtle.exportKey('spki',pair.publicKey));
+        const fingerprint = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',spki)), b=>b.toString(16).padStart(2,'0')).join('').slice(0,16);
+        state.tdDownloads = { privateKey: await crypto.subtle.exportKey('jwk',pair.privateKey), fingerprint };
+        await save([{path:'vault/td-download-public.json',bytes:JSON.stringify({spki:V.toB64(spki),fingerprint})}]);
+        flash('ok','Restricted downloads enabled. The publisher will prepare your encrypted installers.');
+        mainScreen();
+      } catch(e) { state=JSON.parse(snapshot); status.textContent='Could not enable downloads: '+errorText(e); button.disabled=false; }
+    });
+    panel.append(el('p',{text:'One-time setup: click Enable. Your existing admin passphrase protects the download key.'}),button);
+  } else {
+    const picker=el('input',{type:'file',accept:'.enc',class:'input'});
+    const decrypt=async (bytes,name)=>{
+      if (!state?.tdDownloads || !kek) throw Error('Unlock Publish first.');
+      const privateKey=await crypto.subtle.importKey('jwk',state.tdDownloads.privateKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+      const data=new Uint8Array(bytes);
+      if(data.length<413)throw Error('Invalid encrypted download');
+      const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},privateKey,data.slice(0,384));
+      const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(384,396),additionalData:new TextEncoder().encode(name)},key,data.slice(396));
+      if(!state?.tdDownloads || !kek)throw Error('Publish was locked during download.');
+      const url=URL.createObjectURL(new Blob([plain],{type:'application/octet-stream'}));
+      const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      status.textContent='Verified and decrypted '+name;
+    };
+    picker.addEventListener('change',async ()=>{
+      const file=picker.files[0];if(!file)return;
+      try{if(!file.name.endsWith('.enc'))throw Error('Select an encrypted .enc file');await decrypt(await file.arrayBuffer(),file.name.slice(0,-4));}
+      catch(e){status.textContent='Download could not be decrypted: '+errorText(e);}finally{picker.value='';}
+    });
+    const list=el('div',{class:'stack-lg'});
+    const refresh=async()=>{
+      status.textContent='Checking published packages…';list.replaceChildren();
+      try{
+        const releases=await repo.json('/releases?per_page=100');
+        const valid=releases.filter(r=>!r.draft && /^td-restricted-\\d+-/.test(r.tag_name)&&r.tag_name.endsWith('-'+state.tdDownloads.fingerprint));
+        valid.sort((a,b)=>Number(b.tag_name.split('-')[2])-Number(a.tag_name.split('-')[2]));
+        if(!valid.length){status.textContent='Awaiting encrypted publication. Refresh after the publishing workflow completes.';return;}
+        const release=valid[0];const assets=release.assets.filter(a=>a.name.endsWith('.zip.enc')||a.name.endsWith('.pdf.enc'));
+        if(assets.filter(a=>a.name.endsWith('.zip.enc')).length!==16)throw Error('Incomplete package set');
+        status.textContent='Published build '+release.tag_name.split('-')[2]+' — 16 verified installers.';
+        for(const asset of assets){
+          const name=asset.name.slice(0,-4);
+          const btn=el('button',{class:'btn btn-block',type:'button',text:'Download '+name});
+          btn.addEventListener('click',async()=>{
+            btn.disabled=true;status.textContent='Downloading '+name+'…';
+            try{
+              const response=await fetch(asset.url,{headers:{Accept:'application/octet-stream',Authorization:'Bearer '+repo.token}});
+              if(!response.ok||response.headers.get('content-type')?.includes('json'))throw Error('Direct download unavailable');
+              await decrypt(await response.arrayBuffer(),name);
+            }catch(e){status.textContent='Use the encrypted file link below, then select the downloaded .enc file to decrypt it.';}
+            finally{btn.disabled=false;}
+          });
+          list.append(el('div',{class:'stack-lg'},btn,el('a',{href:asset.browser_download_url,target:'_blank',rel:'noopener noreferrer',text:'Download encrypted file instead'})));
+        }
+      }catch(e){status.textContent='Could not check releases: '+errorText(e);}
+    };
+    panel.append(el('button',{class:'btn btn-ghost',type:'button',text:'Refresh downloads',onclick:refresh}),list,
+      el('p',{text:'If direct download is unavailable, download the encrypted file and select it here to unlock and save the original installer.'}),picker);
+    refresh();
+  }
+  return el('section',{class:'stack-lg','aria-label':'Restricted Downloads'},panel);
 }
 
 function mainScreen() {
