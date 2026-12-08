@@ -481,9 +481,9 @@ function restrictedDownloadsTab() {
         const base='https://raw.githubusercontent.com/willyros01/Cuberoot/td-downloads-'+run+'-'+state.tdDownloads.fingerprint+'/';
         const read=async(path)=>{const r=await fetch(base+path,{cache:'no-store'});if(!r.ok)throw Error('Download storage not ready (HTTP '+r.status+')');return r;};
         const manifest=await (await read('manifest.json')).json();
-        if(manifest.run!==Number(run)||manifest.files.filter(f=>f.name.endsWith('.zip')).length!==16)throw Error('Incomplete package set');
+        if(manifest.run!==Number(run)||!Array.isArray(manifest.files))throw Error('Invalid package manifest');
         const digest=async(bytes)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-        status.textContent='16 installers ready to download.';
+        status.textContent=manifest.files.filter(f=>f.name.endsWith('.zip')).length+' of 16 installers ready to download. More will appear as published.';
         const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04'],['Linux ARM64','td-installer-ubuntu-24.04-arm']];
         const addButton=(f,label,group)=>{
           const btn=el('button',{class:'btn btn-block',type:'button',text:'Download '+label});
@@ -510,9 +510,9 @@ function restrictedDownloadsTab() {
           const group=el('div',{class:'stack-lg'},el('h2',{text:label}));
           for(const role of ['server','client','simulator','owner']){
             const f=manifest.files.find(f=>f.name===prefix+'-'+role+'.zip');
-            if(!f)throw Error('Missing '+label+' '+role);
+            if(!f)continue;
             addButton(f,role==='owner'?'Owner utility':role[0].toUpperCase()+role.slice(1),group);
-          }list.append(group);
+          }if(group.children.length>1)list.append(group);
         }
         for(const f of manifest.files.filter(f=>f.name.endsWith('.pdf')))addButton(f,'Installation and operations manual',list);
       }catch(e){status.textContent='Could not check releases: '+errorText(e);}
