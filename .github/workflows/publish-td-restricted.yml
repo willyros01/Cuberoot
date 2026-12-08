@@ -1,0 +1,29 @@
+name: Publish TD restricted installers
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful TD desktop build run ID
+        required: true
+        default: '48081960917'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-td-restricted.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: td-restricted-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish verified installers to private Google Drive
+        env:
+          TD_DRIVE_OAUTH: ${{ secrets.TD_DRIVE_OAUTH }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TD_RUN_ID: ${{ inputs.run_id || '48081960917' }}
+        run: python3 build/publish-td-restricted.py
