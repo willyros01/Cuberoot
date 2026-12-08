@@ -434,7 +434,7 @@ function knownApps() {
 function restrictedDownloadsTab() {
   if (!state || !kek) return alertBox('error', 'Unlock Publish first.');
   const panel = el('div', { class: 'panel form-box' }, el('h1', { text: 'Restricted Downloads' }),
-    el('p', { text: 'SAP Transport Desk — encrypted installers. No Google Drive account required.' }));
+    el('p', { text: 'SAP Transport Desk — encrypted installers.' }));
   const status = el('p', { class: 'muted', role: 'status' });
   panel.append(status);
   if (!state.tdDownloads) {
@@ -479,7 +479,7 @@ function restrictedDownloadsTab() {
       status.textContent='Checking published packages…';list.replaceChildren();
       try{
         const releases=await repo.json('/releases?per_page=100');
-        const valid=releases.filter(r=>!r.draft && /^td-restricted-\\d+-/.test(r.tag_name)&&r.tag_name.endsWith('-'+state.tdDownloads.fingerprint));
+        const valid=releases.filter(r=>!r.draft && /^td-restricted-[0-9]+-/.test(r.tag_name)&&r.tag_name.endsWith('-'+state.tdDownloads.fingerprint));
         valid.sort((a,b)=>Number(b.tag_name.split('-')[2])-Number(a.tag_name.split('-')[2]));
         if(!valid.length){status.textContent='Awaiting encrypted publication. Refresh after the publishing workflow completes.';return;}
         const release=valid[0];const assets=release.assets.filter(a=>a.name.endsWith('.zip.enc')||a.name.endsWith('.pdf.enc'));
