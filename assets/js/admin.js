@@ -511,7 +511,8 @@ function restrictedDownloadsTab() {
           for(const role of ['server','client','simulator','owner']){
             const f=manifest.files.find(f=>f.name===prefix+'-'+role+'.zip');
             if(!f)continue;
-            addButton(f,role==='owner'?'Owner utility':role[0].toUpperCase()+role.slice(1),group);
+            const roleLabel=role==='owner'?'Owner utility':role[0].toUpperCase()+role.slice(1);
+            addButton(f,role==='simulator'&&f.version?roleLabel+' '+f.version:roleLabel,group);
           }if(group.children.length>1)list.append(group);
         }
         for(const f of manifest.files.filter(f=>f.name.endsWith('.pdf')))addButton(f,'Installation and operations manual',list);
