@@ -487,8 +487,9 @@ function restrictedDownloadsTab() {
         const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04'],['Linux ARM64','td-installer-ubuntu-24.04-arm']];
         const addButton=(f,label,group)=>{
           const btn=el('button',{class:'btn btn-block',type:'button',text:'Download '+label});
+          const idleText=btn.textContent;
           btn.addEventListener('click',async()=>{
-            btn.disabled=true;
+            btn.disabled=true;btn.classList.add('is-busy');btn.textContent='Downloading '+label+' — 0%';
             try{
               if(!state?.tdDownloads||!kek)throw Error('Unlock Publish first.');
               const data=new Uint8Array(f.bytes+412);let offset=0;
@@ -499,11 +500,15 @@ function restrictedDownloadsTab() {
                 if(bytes.length!==p.bytes||await digest(bytes)!==p.sha256)throw Error('Download integrity check failed');
                 data.set(bytes,offset);offset+=bytes.length;
                 status.textContent='Downloading '+label+' — '+Math.floor(offset/data.length*100)+'%';
+                btn.textContent=status.textContent;
               }
               if(offset!==data.length||await digest(data)!==f.encryptedSha256)throw Error('Download integrity check failed');
+              btn.textContent='Unlocking '+label+'…';
               await decrypt(data,f.name);
-            }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);}
-            finally{btn.disabled=false;}
+              btn.textContent='Done — '+label+' saved to Downloads';
+              const doneText=btn.textContent;setTimeout(()=>{if(!btn.disabled&&btn.textContent===doneText)btn.textContent=idleText;},8000);
+            }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);btn.textContent=idleText;}
+            finally{btn.disabled=false;btn.classList.remove('is-busy');}
           });group.append(btn);
         };
         for(const [label,prefix] of platforms){

@@ -19,3 +19,6 @@
  .dc-date-buttons{width:100%}
  .dc-date-buttons button{flex:1 1 140px;padding:10px}
 }
+
+/* Restricted Downloads: a button that is working shows a busy pointer, not the "not allowed" sign. */
+.btn.is-busy:disabled{cursor:progress;opacity:.85}
