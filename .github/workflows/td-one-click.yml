@@ -1,0 +1,64 @@
+name: Prepare TD one-click downloads
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/td-one-click.yml']
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Stage verified encrypted packages in browser-readable storage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=td-restricted-48081960917-458c9667c8962bb5
+          branch=td-downloads-48081960917-458c9667c8962bb5
+          mkdir -p "$RUNNER_TEMP/td-source" "$RUNNER_TEMP/td-store"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/td-source"
+          cd "$RUNNER_TEMP/td-store"
+          git init -b "$branch"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          gh auth setup-git
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib
+          src=pathlib.Path(os.environ['RUNNER_TEMP'])/'td-source'
+          m=json.loads((src/'manifest.json').read_text())
+          assert m['run']==48081960917 and len(m['files'])==16
+          for f in m['files']:
+              p=src/(f['name']+'.enc')
+              data=p.read_bytes()
+              assert len(data)==f['bytes']+412 and hashlib.sha256(data).hexdigest()==f['encryptedSha256']
+              parts=[]
+              for i,offset in enumerate(range(0,len(data),32*1024*1024)):
+                  part=f"{f['name']}.enc.part{i:03d}"
+                  chunk=data[offset:offset+32*1024*1024]
+                  pathlib.Path(part).write_bytes(chunk)
+                  parts.append({'path':part,'bytes':len(chunk),'sha256':hashlib.sha256(chunk).hexdigest()})
+              f['parts']=parts
+          pathlib.Path('manifest.json').write_text(json.dumps(m))
+          PY
+          # Push in small batches, publishing the manifest only once all parts exist.
+          for platform in td-installer-ubuntu-24.04-arm td-installer-ubuntu-24.04 td-installer-windows-latest td-notarized-mac; do
+            if [[ "$platform" == "td-installer-ubuntu-24.04" ]]; then
+              git add "$platform"-{server,client,simulator,owner}.zip.enc.part*
+            else
+              git add "$platform"-*.zip.enc.part*
+            fi
+            git commit -m "Store verified encrypted $platform packages"
+            git push origin "HEAD:refs/heads/$branch"
+          done
+          git add manifest.json
+          git commit -m "Publish complete verified download manifest"
+          git push origin "HEAD:refs/heads/$branch"
+          echo "All encrypted packages published to browser-readable branch."
