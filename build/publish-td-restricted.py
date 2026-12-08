@@ -1,97 +1,64 @@
-import hashlib, json, os, pathlib, tempfile, zipfile
+"""Publish only encrypted, verified TD archives as GitHub release assets."""
+import base64, hashlib, json, os, pathlib, subprocess, tempfile, zipfile
 import requests
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-BASE = "https://api.github.com/repos/willyros01/transport-desk"
-DRIVE = "https://www.googleapis.com/drive/v3"
-FOLDER = "1cCbwBicGX2r06NJDF86mw5eSMZHWyko1"
-ROLES = ("server", "client", "simulator", "owner")
-PREFIXES = ("td-notarized-mac", "td-installer-windows-latest",
-            "td-installer-ubuntu-24.04", "td-installer-ubuntu-24.04-arm")
-NAMES = {f"{prefix}-{role}" for prefix in PREFIXES for role in ROLES}
-
-def checked(r):
-    if not r.ok:
-        raise RuntimeError(f"HTTP {r.status_code} from {r.url.split('?')[0].split('/upload/')[0]}") 
-    return r
-
-def select(run, artifacts, run_id):
-    assert run["id"] == run_id and run["conclusion"] == "success"
-    assert run["head_branch"] == "td-native-0.5"
-    assert run["path"].split("@")[0] == ".github/workflows/td-desktop.yml"
-    selected = [a for a in artifacts if a["name"] in NAMES]
-    assert len(selected) == len(NAMES) and {a["name"] for a in selected} == NAMES
-    for a in selected:
-        assert not a["expired"] and a["digest"].startswith("sha256:")
-        assert a["workflow_run"]["id"] == run_id
-        assert a["workflow_run"]["head_sha"] == run["head_sha"]
-    return sorted(selected, key=lambda a:a["name"])
-
+BASE="https://api.github.com/repos/willyros01/transport-desk"
+NAMES={f"{p}-{r}" for p in ("td-notarized-mac","td-installer-windows-latest","td-installer-ubuntu-24.04","td-installer-ubuntu-24.04-arm") for r in ("server","client","simulator","owner")}
+def require(ok, message):
+    if not ok: raise RuntimeError(message)
+def encrypt(public, content, name):
+    key=AESGCM.generate_key(bit_length=256)
+    iv=os.urandom(12)
+    wrapped=public.encrypt(key,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
+    return wrapped+iv+AESGCM(key).encrypt(iv,content,name.encode())
 def main():
-    raw = os.environ.get("TD_DRIVE_OAUTH", "")
-    if not raw:
-        raise SystemExit("Missing TD_DRIVE_OAUTH repository secret. No files changed.")
-    cfg = json.loads(raw)
-    auth = checked(requests.post("https://oauth2.googleapis.com/token", data={
-        "client_id":cfg["client_id"], "client_secret":cfg["client_secret"],
-        "refresh_token":cfg["refresh_token"], "grant_type":"refresh_token"}, timeout=30)).json()
-    drive = requests.Session()
-    drive.headers["Authorization"] = "Bearer " + auth["access_token"]
-    gh = requests.Session()
-    gh.headers.update({"Authorization":"Bearer "+os.environ["GITHUB_TOKEN"],
-                       "Accept":"application/vnd.github+json"})
-    def get(url, **params):
-        return checked(drive.get(url, params=params, timeout=30)).json()
-    def private(file_id):
-        perms = get(f"{DRIVE}/files/{file_id}/permissions", fields="permissions(type,role),nextPageToken")
-        assert not perms.get("nextPageToken")
-        assert perms["permissions"] and all(p["type"]=="user" and p["role"]=="owner" for p in perms["permissions"]), "Destination not owner-only"
-    private(FOLDER)
-    folder = get(f"{DRIVE}/files/{FOLDER}", fields="id,mimeType,trashed")
-    assert folder["mimeType"] == "application/vnd.google-apps.folder" and not folder.get("trashed")
-    run_id = int(os.environ["TD_RUN_ID"])
-    run = checked(gh.get(f"{BASE}/actions/runs/{run_id}", timeout=30)).json()
-    artifacts = checked(gh.get(f"{BASE}/actions/runs/{run_id}/artifacts", params={"per_page":100}, timeout=30)).json()
-    assert artifacts["total_count"] <= 100
-    selected = select(run, artifacts["artifacts"], run_id)
-    jobs = checked(gh.get(f"{BASE}/actions/runs/{run_id}/jobs", params={"per_page":100}, timeout=30)).json()
-    assert 0 < jobs["total_count"] <= 100 and all(j["conclusion"] in ("success","skipped") for j in jobs["jobs"])
-    def upload(path, name, sha, md5):
-        result = get(f"{DRIVE}/files", q=f"'{FOLDER}' in parents and trashed = false and name = '{name}'", fields="files(id,name,size,sha256Checksum,md5Checksum),nextPageToken")
-        assert not result.get("nextPageToken")
-        files = result["files"]
-        if files:
-            assert len(files)==1 and files[0].get("md5Checksum")==md5 and int(files[0]["size"])==path.stat().st_size, "Existing file conflicts; refusing overwrite"
-            private(files[0]["id"])
-            print(f"Already verified: {name}", flush=True)
-            return
-        response = checked(drive.post("https://www.googleapis.com/upload/drive/v3/files", params={"uploadType":"resumable","fields":"id,size,md5Checksum,sha256Checksum"}, json={"name":name,"parents":[FOLDER]}, headers={"X-Upload-Content-Type":"application/zip","X-Upload-Content-Length":str(path.stat().st_size)}, timeout=30))
-        location = response.headers["Location"]
-        with path.open("rb") as src:
-            for offset in range(0, path.stat().st_size, 8*1024*1024):
-                chunk = src.read(8*1024*1024)
-                response = drive.put(location, data=chunk, headers={"Content-Length":str(len(chunk)),"Content-Range":f"bytes {offset}-{offset+len(chunk)-1}/{path.stat().st_size}"}, timeout=120, allow_redirects=False)
-                if offset+len(chunk)<path.stat().st_size:
-                    assert response.status_code==308 and response.headers.get("Range")==f"bytes=0-{offset+len(chunk)-1}"
-                else:
-                    info=checked(response).json()
-                    assert int(info["size"])==path.stat().st_size and info["md5Checksum"]==md5
-                    if info.get("sha256Checksum"): assert info["sha256Checksum"]==sha
-                    private(info["id"])
-        print(f"Uploaded and verified: {name}", flush=True)
+    keyfile=pathlib.Path("vault/td-download-public.json")
+    if not keyfile.exists():
+        print("Pending: activate Restricted Downloads in Cuberoot admin once.")
+        return
+    keyinfo=json.loads(keyfile.read_text())
+    public=serialization.load_der_public_key(base64.b64decode(keyinfo["spki"],validate=True))
+    require(public.key_size==3072,"Invalid public key")
+    run_id=int(os.environ["TD_RUN_ID"])
+    session=requests.Session()
+    session.headers.update({"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+    def get(path):
+        r=session.get(BASE+path,timeout=45);r.raise_for_status();return r.json()
+    run=get(f"/actions/runs/{run_id}")
+    require(run["conclusion"]=="success" and run["head_branch"]=="td-native-0.5" and run["path"].split("@")[0]==".github/workflows/td-desktop.yml","Unverified source run")
+    jobs=get(f"/actions/runs/{run_id}/jobs?per_page=100")
+    require(0<jobs["total_count"]<=100 and all(j["conclusion"] in ("success","skipped") for j in jobs["jobs"]),"Incomplete jobs")
+    listing=get(f"/actions/runs/{run_id}/artifacts?per_page=100")
+    selected=[a for a in listing["artifacts"] if a["name"] in NAMES]
+    require(len(selected)==16 and {a["name"] for a in selected}==NAMES,"Missing or duplicate archives")
+    tag=f"td-restricted-{run_id}-{hashlib.sha256(base64.b64decode(keyinfo['spki'])).hexdigest()[:16]}"
+    repo=os.environ["GITHUB_REPOSITORY"]
+    def gh(*args):
+        return subprocess.run(["gh",*args,"--repo",repo],check=True)
+    exists=subprocess.run(["gh","release","view",tag,"--repo",repo],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    require(exists.returncode!=0,"Release already exists; refusing overwrite")
     with tempfile.TemporaryDirectory() as tmp:
-        for a in selected:
-            name = a["name"]+".zip"
-            path = pathlib.Path(tmp)/name
-            sha, md5 = hashlib.sha256(), hashlib.md5()
-            with checked(gh.get(f"{BASE}/actions/artifacts/{a['id']}/zip", stream=True, timeout=120)) as r, path.open("wb") as f:
-                for chunk in r.iter_content(1024*1024):
-                    f.write(chunk); sha.update(chunk); md5.update(chunk)
-            assert "sha256:"+sha.hexdigest()==a["digest"] and path.stat().st_size==a["size_in_bytes"]
-            with zipfile.ZipFile(path) as z:
-                assert z.namelist() and z.testzip() is None
-            upload(path, name, sha.hexdigest(), md5.hexdigest())
-            path.unlink()
-    print("All 16 exact installer archives verified in restricted Drive.", flush=True)
-
-if __name__ == "__main__":
-    main()
+        path=pathlib.Path(tmp)
+        manifest={"run":run_id,"head":run["head_sha"],"files":[]}
+        for a in sorted(selected,key=lambda a:a["name"]):
+            require(not a["expired"] and a["workflow_run"]["id"]==run_id and a["workflow_run"]["head_sha"]==run["head_sha"],"Artifact provenance mismatch")
+            name=a["name"]+".zip"
+            r=session.get(f"{BASE}/actions/artifacts/{a['id']}/zip",timeout=180);r.raise_for_status()
+            content=r.content
+            sha=hashlib.sha256(content).hexdigest()
+            require(a["digest"]=="sha256:"+sha and len(content)==a["size_in_bytes"],"Artifact checksum mismatch")
+            import io
+            with zipfile.ZipFile(io.BytesIO(content)) as z: require(z.namelist() and z.testzip() is None,"Corrupt ZIP")
+            enc=encrypt(public,content,name)
+            (path/(name+".enc")).write_bytes(enc)
+            manifest["files"].append({"name":name,"sha256":sha,"bytes":len(content),"encryptedSha256":hashlib.sha256(enc).hexdigest()})
+            print("Verified and encrypted "+name,flush=True)
+        (path/"manifest.json").write_text(json.dumps(manifest))
+        gh("release","create",tag,"--draft","--title",f"Transport Desk restricted {run_id}","--notes","Encrypted installers only. Unlock Cuberoot Admin to decrypt.")
+        gh("release","upload",tag,*[str(p) for p in path.iterdir()])
+        gh("release","edit",tag,"--draft=false","--latest=false")
+        print("Published all sixteen encrypted installers.")
+if __name__=="__main__":main()
