@@ -434,7 +434,7 @@ function knownApps() {
 function restrictedDownloadsTab() {
   if (!state || !kek) return alertBox('error', 'Unlock Publish first.');
   const panel = el('div', { class: 'panel form-box' }, el('h1', { text: 'Restricted Downloads' }),
-    el('p', { text: 'SAP Transport Desk — encrypted installers.' }));
+    el('p', { text: 'SAP Transport Desk — installers and documentation.' }));
   const status = el('p', { class: 'muted', role: 'status' });
   panel.append(status);
   if (!state.tdDownloads) {
@@ -455,7 +455,6 @@ function restrictedDownloadsTab() {
     });
     panel.append(el('p',{text:'One-time setup: click Enable. Your existing admin passphrase protects the download key.'}),button);
   } else {
-    const picker=el('input',{type:'file',accept:'.enc',class:'input'});
     const decrypt=async (bytes,name)=>{
       if (!state?.tdDownloads || !kek) throw Error('Unlock Publish first.');
       const privateKey=await crypto.subtle.importKey('jwk',state.tdDownloads.privateKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
@@ -467,13 +466,8 @@ function restrictedDownloadsTab() {
       if(!state?.tdDownloads || !kek)throw Error('Publish was locked during download.');
       const url=URL.createObjectURL(new Blob([plain],{type:'application/octet-stream'}));
       const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      status.textContent='Verified and decrypted '+name;
+      status.textContent='Download ready: '+name;
     };
-    picker.addEventListener('change',async ()=>{
-      const file=picker.files[0];if(!file)return;
-      try{if(!file.name.endsWith('.enc'))throw Error('Select an encrypted .enc file');await decrypt(await file.arrayBuffer(),file.name.slice(0,-4));}
-      catch(e){status.textContent='Download could not be decrypted: '+errorText(e);}finally{picker.value='';}
-    });
     const list=el('div',{class:'stack-lg'});
     const refresh=async()=>{
       status.textContent='Checking published packages…';list.replaceChildren();
@@ -482,27 +476,48 @@ function restrictedDownloadsTab() {
         const valid=releases.filter(r=>!r.draft && /^td-restricted-[0-9]+-/.test(r.tag_name)&&r.tag_name.endsWith('-'+state.tdDownloads.fingerprint));
         valid.sort((a,b)=>Number(b.tag_name.split('-')[2])-Number(a.tag_name.split('-')[2]));
         if(!valid.length){status.textContent='Awaiting encrypted publication. Refresh after the publishing workflow completes.';return;}
-        const release=valid[0];const assets=release.assets.filter(a=>a.name.endsWith('.zip.enc')||a.name.endsWith('.pdf.enc'));
-        if(assets.filter(a=>a.name.endsWith('.zip.enc')).length!==16)throw Error('Incomplete package set');
-        status.textContent='Published build '+release.tag_name.split('-')[2]+' — 16 verified installers.';
-        for(const asset of assets){
-          const name=asset.name.slice(0,-4);
-          const btn=el('button',{class:'btn btn-block',type:'button',text:'Download '+name});
+        const release=valid[0];
+        const run=release.tag_name.split('-')[2];
+        const base='https://raw.githubusercontent.com/willyros01/Cuberoot/td-downloads-'+run+'-'+state.tdDownloads.fingerprint+'/';
+        const read=async(path)=>{const r=await fetch(base+path,{cache:'no-store'});if(!r.ok)throw Error('Download storage not ready (HTTP '+r.status+')');return r;};
+        const manifest=await (await read('manifest.json')).json();
+        if(manifest.run!==Number(run)||manifest.files.filter(f=>f.name.endsWith('.zip')).length!==16)throw Error('Incomplete package set');
+        const digest=async(bytes)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+        status.textContent='16 installers ready to download.';
+        const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04'],['Linux ARM64','td-installer-ubuntu-24.04-arm']];
+        const addButton=(f,label,group)=>{
+          const btn=el('button',{class:'btn btn-block',type:'button',text:'Download '+label});
           btn.addEventListener('click',async()=>{
-            btn.disabled=true;status.textContent='Downloading '+name+'…';
+            btn.disabled=true;
             try{
-              const response=await fetch(asset.url,{headers:{Accept:'application/octet-stream',Authorization:'Bearer '+repo.token}});
-              if(!response.ok||response.headers.get('content-type')?.includes('json'))throw Error('Direct download unavailable');
-              await decrypt(await response.arrayBuffer(),name);
-            }catch(e){status.textContent='Use the encrypted file link below, then select the downloaded .enc file to decrypt it.';}
+              if(!state?.tdDownloads||!kek)throw Error('Unlock Publish first.');
+              const data=new Uint8Array(f.bytes+412);let offset=0;
+              for(const p of f.parts){
+                if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
+                if(!/^[a-zA-Z0-9._-]+$/.test(p.path))throw Error('Invalid file path');
+                const bytes=new Uint8Array(await (await read(p.path)).arrayBuffer());
+                if(bytes.length!==p.bytes||await digest(bytes)!==p.sha256)throw Error('Download integrity check failed');
+                data.set(bytes,offset);offset+=bytes.length;
+                status.textContent='Downloading '+label+' — '+Math.floor(offset/data.length*100)+'%';
+              }
+              if(offset!==data.length||await digest(data)!==f.encryptedSha256)throw Error('Download integrity check failed');
+              await decrypt(data,f.name);
+            }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);}
             finally{btn.disabled=false;}
-          });
-          list.append(el('div',{class:'stack-lg'},btn,el('a',{href:asset.browser_download_url,target:'_blank',rel:'noopener noreferrer',text:'Download encrypted file instead'})));
+          });group.append(btn);
+        };
+        for(const [label,prefix] of platforms){
+          const group=el('div',{class:'stack-lg'},el('h2',{text:label}));
+          for(const role of ['server','client','simulator','owner']){
+            const f=manifest.files.find(f=>f.name===prefix+'-'+role+'.zip');
+            if(!f)throw Error('Missing '+label+' '+role);
+            addButton(f,role==='owner'?'Owner utility':role[0].toUpperCase()+role.slice(1),group);
+          }list.append(group);
         }
+        for(const f of manifest.files.filter(f=>f.name.endsWith('.pdf')))addButton(f,'Installation and operations manual',list);
       }catch(e){status.textContent='Could not check releases: '+errorText(e);}
     };
-    panel.append(el('button',{class:'btn btn-ghost',type:'button',text:'Refresh downloads',onclick:refresh}),list,
-      el('p',{text:'If direct download is unavailable, download the encrypted file and select it here to unlock and save the original installer.'}),picker);
+    panel.append(el('button',{class:'btn btn-ghost',type:'button',text:'Refresh downloads',onclick:refresh}),list);
     refresh();
   }
   return el('section',{class:'stack-lg','aria-label':'Restricted Downloads'},panel);
