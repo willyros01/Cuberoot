@@ -10,6 +10,16 @@ hydrateIcons();
 const root = document.getElementById('admin-root');
 document.getElementById('version').textContent = 'Cuberoot Publish · version ' + SITE.version;
 
+// Fixed icon shapes for the Restricted Downloads tiles — constants, never user data.
+const RD_ICONS = {
+  server: '<rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 6.5h.01M8 17.5h.01"/>',
+  client: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  simulator: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  download: '<path d="M12 4v12M6 10l6 6 6-6"/><path d="M4 20h16"/>',
+  platform: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M7 20h10"/>'
+};
 const ADMIN_PATH = 'vault/admin.json';
 const READERS_PATH = 'vault/readers.json';
 
@@ -468,7 +478,7 @@ function restrictedDownloadsTab() {
       const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
       status.textContent='Download ready: '+name;
     };
-    const list=el('div',{class:'stack-lg'});
+    const list=el('div',{class:'rd-list'});
     const refresh=async()=>{
       status.textContent='Checking published packages…';list.replaceChildren();
       try{
@@ -485,11 +495,21 @@ function restrictedDownloadsTab() {
         const digest=async(bytes)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
         status.textContent=manifest.files.filter(f=>f.name.endsWith('.zip')).length+' of 16 installers ready to download. More will appear as published.';
         const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04'],['Linux ARM64','td-installer-ubuntu-24.04-arm']];
-        const addButton=(f,label,group)=>{
-          const btn=el('button',{class:'btn btn-block',type:'button',text:'Download '+label});
-          const idleText=btn.textContent;
+        const tileIcon=(name)=>{const svg=icon('doc','rd-icon');svg.replaceChildren();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=RD_ICONS[name]||RD_ICONS.doc;svg.append(...g.childNodes);return svg;};
+        const addButton=(f,label,group,iconName)=>{
+          const meta=(f.version?'v'+f.version+' · ':'')+formatSize(f.bytes);
+          const metaEl=el('span',{class:'rd-meta',text:meta});
+          const actionEl=el('span',{class:'rd-action'},tileIcon('download'),el('span',{text:'Download'}));
+          const bar=el('progress',{class:'rd-progress',max:'100',value:'0',hidden:true});
+          const btn=el('button',{class:'rd-tile',type:'button','aria-label':'Download '+label+', '+meta},
+            el('span',{class:'rd-tile-icon'},tileIcon(iconName)),el('span',{class:'rd-name',text:label}),metaEl,actionEl,bar);
+          const setBusy=(text,pct)=>{metaEl.textContent=text;if(pct===null){bar.removeAttribute('value');}else bar.value=pct;};
+          let finishTimer=0;
           btn.addEventListener('click',async()=>{
-            btn.disabled=true;btn.classList.add('is-busy');btn.textContent='Downloading '+label+' — 0%';
+            clearTimeout(finishTimer);
+            btn.disabled=true;btn.classList.remove('is-done');btn.classList.add('is-busy');btn.setAttribute('aria-busy','true');
+            bar.hidden=false;actionEl.hidden=true;setBusy('Downloading 0%',0);
+            status.textContent='Downloading '+label+' — 0%';
             try{
               if(!state?.tdDownloads||!kek)throw Error('Unlock Publish first.');
               const data=new Uint8Array(f.bytes+412);let offset=0;
@@ -499,28 +519,31 @@ function restrictedDownloadsTab() {
                 const bytes=new Uint8Array(await (await read(p.path)).arrayBuffer());
                 if(bytes.length!==p.bytes||await digest(bytes)!==p.sha256)throw Error('Download integrity check failed');
                 data.set(bytes,offset);offset+=bytes.length;
-                status.textContent='Downloading '+label+' — '+Math.floor(offset/data.length*100)+'%';
-                btn.textContent=status.textContent;
+                const pct=Math.floor(offset/data.length*100);
+                setBusy('Downloading '+pct+'%',pct);status.textContent='Downloading '+label+' — '+pct+'%';
               }
               if(offset!==data.length||await digest(data)!==f.encryptedSha256)throw Error('Download integrity check failed');
-              btn.textContent='Unlocking '+label+'…';
+              setBusy('Unlocking…',null);
               await decrypt(data,f.name);
-              btn.textContent='Done — '+label+' saved to Downloads';
-              const doneText=btn.textContent;setTimeout(()=>{if(!btn.disabled&&btn.textContent===doneText)btn.textContent=idleText;},8000);
-            }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);btn.textContent=idleText;}
-            finally{btn.disabled=false;btn.classList.remove('is-busy');}
+              btn.classList.add('is-done');metaEl.textContent='Saved to Downloads';
+              finishTimer=setTimeout(()=>{btn.classList.remove('is-done');metaEl.textContent=meta;},8000);
+            }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);metaEl.textContent='Failed — try again';
+              finishTimer=setTimeout(()=>{metaEl.textContent=meta;},8000);}
+            finally{btn.disabled=false;btn.classList.remove('is-busy');btn.removeAttribute('aria-busy');bar.hidden=true;actionEl.hidden=false;}
           });group.append(btn);
         };
+        const roles=[['server','Server','server'],['client','Client','client'],['simulator','Simulator','simulator'],['owner','Owner utility','key']];
         for(const [label,prefix] of platforms){
-          const group=el('div',{class:'stack-lg'},el('h2',{text:label}));
-          for(const role of ['server','client','simulator','owner']){
+          const grid=el('div',{class:'rd-grid'});
+          for(const [role,roleLabel,iconName] of roles){
             const f=manifest.files.find(f=>f.name===prefix+'-'+role+'.zip');
-            if(!f)continue;
-            const roleLabel=role==='owner'?'Owner utility':role[0].toUpperCase()+role.slice(1);
-            addButton(f,role==='simulator'&&f.version?roleLabel+' '+f.version:roleLabel,group);
-          }if(group.children.length>1)list.append(group);
+            if(f)addButton(f,roleLabel,grid,iconName);
+          }
+          if(grid.children.length)list.append(el('div',{class:'rd-card'},el('h2',{class:'rd-card-title'},tileIcon('platform'),el('span',{text:label})),grid));
         }
-        for(const f of manifest.files.filter(f=>f.name.endsWith('.pdf')))addButton(f,'Installation and operations manual',list);
+        const manuals=manifest.files.filter(f=>f.name.endsWith('.pdf'));
+        if(manuals.length){const grid=el('div',{class:'rd-grid rd-grid-one'});for(const f of manuals)addButton(f,'Installation and operations manual',grid,'doc');
+          list.append(el('div',{class:'rd-card'},el('h2',{class:'rd-card-title'},tileIcon('doc'),el('span',{text:'Documentation'})),grid));}
       }catch(e){status.textContent='Could not check releases: '+errorText(e);}
     };
     panel.append(el('button',{class:'btn btn-ghost',type:'button',text:'Refresh downloads',onclick:refresh}),list);

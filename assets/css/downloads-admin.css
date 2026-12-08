@@ -22,3 +22,26 @@
 
 /* Restricted Downloads: a button that is working shows a busy pointer, not the "not allowed" sign. */
 .btn.is-busy:disabled{cursor:progress;opacity:.85}
+
+/* Restricted Downloads: one card per platform, compact tiles with progress inside. */
+.rd-list{display:flex;flex-direction:column;gap:22px;margin-top:22px}
+.rd-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.rd-card-title{display:flex;align-items:center;gap:12px;font-size:24px;margin:0 0 16px}
+.rd-card-title .rd-icon{width:28px;height:28px;color:var(--blue)}
+.rd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.rd-grid-one{grid-template-columns:minmax(0,1fr)}
+.rd-tile{display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--field);border-radius:14px;padding:16px 10px;cursor:pointer;text-align:center;min-height:150px;justify-content:center;transition:background .15s,border-color .15s}
+.rd-tile:hover{background:var(--blue-soft);border-color:var(--blue)}
+.rd-tile:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.rd-tile-icon .rd-icon{width:34px;height:34px;color:var(--blue)}
+.rd-name{font-size:20px;font-weight:700;line-height:1.2}
+.rd-meta{font-size:17px;color:var(--muted)}
+.rd-action{display:inline-flex;align-items:center;gap:6px;font-size:18px;font-weight:700;color:var(--blue);margin-top:4px}
+.rd-action .rd-icon{width:20px;height:20px}
+.rd-progress{width:90%;height:10px;margin-top:8px;accent-color:var(--blue)}
+.rd-tile.is-busy,.rd-tile.is-busy:disabled{background:var(--blue-soft);border-color:var(--blue);cursor:progress;opacity:1}
+.rd-tile.is-busy .rd-meta{color:var(--blue);font-weight:700}
+.rd-tile.is-done{border-color:#3B6D11}
+.rd-tile.is-done .rd-meta{color:#3B6D11;font-weight:700}
+@media(max-width:820px){.rd-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rd-action[hidden],.rd-progress[hidden]{display:none}
