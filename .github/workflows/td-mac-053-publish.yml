@@ -1,0 +1,103 @@
+name: Publish TD Mac universal 0.5.3 (Keychain fix)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/td-mac-053-publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the four tested Mac universal 0.5.3 apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, json, os, pathlib, subprocess, zipfile
+          import requests
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+          # The notarized universal build. Mac acceptance run 48203238298 installed
+          # these exact four apps, checked Apple-chip and Intel runtimes and
+          # passed the full end-to-end test.
+          run_id=48198456674
+          head="501ce7dcd913200371f0aec5c25a4657a29c5172"
+          version="0.5.3"
+          branch="td-downloads-48081960917-458c9667c8962bb5"
+          components=("server","client","simulator","owner")
+          keyinfo=json.loads(pathlib.Path("vault/td-download-public.json").read_text())
+          der=base64.b64decode(keyinfo["spki"],validate=True)
+          assert hashlib.sha256(der).hexdigest()[:16]==branch.rsplit("-",1)[1]
+          public=serialization.load_der_public_key(der)
+          assert public.key_size==3072
+          base="https://api.github.com/repos/willyros01/transport-desk"
+          session=requests.Session()
+          session.headers.update({"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+          def get(path):
+              r=session.get(base+path,timeout=60);r.raise_for_status();return r.json()
+          def cmd(*args): subprocess.run(args,check=True)
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def encrypt(content,name):
+              key=AESGCM.generate_key(bit_length=256);iv=os.urandom(12)
+              return public.encrypt(key,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))+iv+AESGCM(key).encrypt(iv,content,name.encode())
+
+          run=get(f"/actions/runs/{run_id}")
+          assert run["head_sha"]==head and run["head_branch"]=="td-mac-windows-repair", "wrong source run"
+          assert run["status"]=="completed" and run["conclusion"]=="success", "source run did not pass"
+          artifacts=get(f"/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
+          accept=get("/actions/runs/48203238298")
+          assert accept["head_branch"]=="td-mac-acceptance" and accept["conclusion"]=="success", "Mac acceptance did not pass"
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"td-mac-publish"
+          root.mkdir(exist_ok=True);os.chdir(root)
+          cmd("git","init","-b",branch)
+          cmd("git","config","user.name","github-actions[bot]")
+          cmd("git","config","user.email","41898282+github-actions[bot]@users.noreply.github.com")
+          cmd("git","remote","add","origin","https://github.com/"+os.environ["GITHUB_REPOSITORY"]+".git")
+          cmd("gh","auth","setup-git")
+          cmd("git","fetch","--depth=1","--filter=blob:none","origin",branch)
+          cmd("git","reset","--mixed","FETCH_HEAD")
+          manifest=pathlib.Path("manifest.json")
+          manifest.write_bytes(subprocess.check_output(["git","show","HEAD:manifest.json"]))
+          m=json.loads(manifest.read_text())
+          assert m["run"]==48081960917 and len(m["files"])==16
+          wanted={f"td-notarized-mac-{c}.zip" for c in components}
+          untouched={f["name"]:f for f in m["files"] if f["name"] not in wanted}
+          assert len(untouched)==12
+
+          for c in components:
+              n=f"td-notarized-mac-{c}"
+              matches=[a for a in artifacts if a["name"]==n and not a["expired"]]
+              assert len(matches)==1, f"{n} not found"
+              a=matches[0]
+              r=session.get(f"{base}/actions/artifacts/{a['id']}/zip",timeout=240);r.raise_for_status()
+              content=r.content
+              assert len(content)==a["size_in_bytes"] and a["digest"]=="sha256:"+sha(content), "download damaged"
+              with zipfile.ZipFile(io.BytesIO(content)) as z:
+                  assert z.namelist() and z.testzip() is None
+                  report=next(x for x in z.namelist() if x.endswith("notary.json"))
+                  assert json.loads(z.read(report))["status"]=="Accepted", f"{n} not accepted by Apple"
+              name=n+".zip";data=encrypt(content,name);parts=[]
+              for i,offset in enumerate(range(0,len(data),32*1024*1024)):
+                  part=f"{name}.{run_id}.enc.part{i:03d}";chunk=data[offset:offset+32*1024*1024]
+                  pathlib.Path(part).write_bytes(chunk);cmd("git","add",part)
+                  parts.append({"path":part,"bytes":len(chunk),"sha256":sha(chunk)})
+              f={"name":name,"sha256":sha(content),"bytes":len(content),"encryptedSha256":sha(data),"parts":parts,"sourceRun":run_id,"version":version}
+              m["files"]=[f if x["name"]==name else x for x in m["files"]]
+              print(f"READY Mac {c} {version}",flush=True)
+
+          assert len(m["files"])==16 and {f["name"]:f for f in m["files"] if f["name"] not in wanted}==untouched
+          manifest.write_text(json.dumps(m));cmd("git","add","manifest.json")
+          # One commit for all four, so the download area never shows a mix.
+          cmd("git","commit","-m","Publish tested TD Mac universal 0.5.3 (Keychain fix)")
+          cmd("git","push","origin","HEAD:refs/heads/"+branch)
+          print("SUMMARY: Mac and Windows Server, Client, Simulator and Owner are now all 0.5.3 in the restricted downloads. Linux unchanged.")
+          PY
