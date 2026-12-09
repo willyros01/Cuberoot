@@ -1,1 +1,550 @@
-{"run":48081960917,"head":"21a351c1b85656ff251841a0f8383b6ecc5e73a8","files":[{"name":"td-installer-ubuntu-24.04-arm-client.zip","version":"0.5.4","sourceRun":48254959684,"bytes":108072958,"sha256":"62c444e41ef7d3ae23d7fd60781b8e669d48b3155f84608f0734dd90ea731530","encryptedSha256":"022c9221891f9aaf4835176714e3ed51226bc43bc0d4605abba9d7dab526256b","parts":[{"path":"td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part000","bytes":33554432,"sha256":"118a1dfecb99b4d7a626b4af3f79927ffc25a85d1b43ec0a3a2ba354be65f937"},{"path":"td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part001","bytes":33554432,"sha256":"0c705f11048d9902d5b4d88f81bb00970f66639f61242017f8cb7d449f3220f8"},{"path":"td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part002","bytes":33554432,"sha256":"3fbedb1b2f5557bf32b28155618531cd07fa7c9fda5837f8b467e4043f708bb6"},{"path":"td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part003","bytes":7410074,"sha256":"35a20a0d397d1e362c1557cc5d5950af1685dd49962fab65d5166ebe51b34fe2"}]},{"name":"td-installer-ubuntu-24.04-arm-owner.zip","version":"0.5.4","sourceRun":48254959684,"bytes":107721808,"sha256":"ddec831a1795a3f28e3ac81c821d61edc930087d61b516ef84e317fc956926ec","encryptedSha256":"323429a1587170209be1c658b616a0db418aa818c1ff74fec1c5106a62fe1847","parts":[{"path":"td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part000","bytes":33554432,"sha256":"f6c027511c1428c2969eee4a2d016bcd91b42de6675504b4a1660336f9dd1416"},{"path":"td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part001","bytes":33554432,"sha256":"39039ed1bf08356a87939abdf11b6bafd83468381b03582bda93f9a235f361d3"},{"path":"td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part002","bytes":33554432,"sha256":"6c73d9115b90e49cf4491665355bfb2c97e9bd1a4560cba5bc9a2916859f4f43"},{"path":"td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part003","bytes":7058924,"sha256":"a30ce123305f130f96b2c695011d48a106f4656befa3f3a071ad7c1461f61f54"}]},{"name":"td-installer-ubuntu-24.04-arm-server.zip","version":"0.5.4","sourceRun":48254959684,"bytes":113008430,"sha256":"f425ad4af332dd27b04ee5c842ab4b247e3f05ccf2dbc6d0c9795d63bdc6a04d","encryptedSha256":"b6a83035c0bbac6392818d6b703a3c31c5dfae50aa0552e2b400c0273f31ced3","parts":[{"path":"td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part000","bytes":33554432,"sha256":"5109f3fef86bf6a2dbe49fd27244f8f2e719c79280063c942a22433225dd0604"},{"path":"td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part001","bytes":33554432,"sha256":"f78195d49b4f4d28102a456c64ce94345ab7aa19af36e277a3794ee803c67143"},{"path":"td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part002","bytes":33554432,"sha256":"c97b5226171ec7d2583e9832882199424bb836f030aeb4c271393cf1e1a9bd19"},{"path":"td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part003","bytes":12345546,"sha256":"2d58c533e7c2a54dd2e42821dfa80bcf7cd7f22f44bbe1f64d5a351ed8c68fa7"}]},{"name":"td-installer-ubuntu-24.04-arm-simulator.zip","version":"0.5.4","sourceRun":48254959684,"bytes":107742754,"sha256":"01ce989df989761d445661f591ec79d2efce2a2922a03726e2291a7128a6c3c9","encryptedSha256":"1a1634f3aa160b2d5460337f93c77b786c10a6aa542aac33c23dcba2e4264574","parts":[{"path":"td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part000","bytes":33554432,"sha256":"115605c5ab7fdbedb0ffa6b8c74a52295eadc8d2c61bc665bc8e2ca42b0abd39"},{"path":"td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part001","bytes":33554432,"sha256":"0a808c07524eebae87517daba44defa9ce5547fe086cf700a379c85cd2d824df"},{"path":"td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part002","bytes":33554432,"sha256":"e4e5990307004016be08b375b31aafddeafe0ba2e953904adaaf796942fa0b2b"},{"path":"td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part003","bytes":7079870,"sha256":"7a41f91dfee74d225ab2ec3ce08f786da95926e2b7e60f30f76690c87a3897a8"}]},{"name":"td-installer-ubuntu-24.04-client.zip","version":"0.5.4","sourceRun":48254959684,"bytes":121997904,"sha256":"8a0c53209b3c8b717f6ce044a7932c4daaa430cecf519d5403dd1f42767e403b","encryptedSha256":"cc16e1bb9936f222e0fa21f1f264690cde82d09f795783b0df33c33138003148","parts":[{"path":"td-installer-ubuntu-24.04-client.zip.48254959684.enc.part000","bytes":33554432,"sha256":"3ec729d71622ab10062a919427bf3950b6366062ad372bd32e116398ea47b886"},{"path":"td-installer-ubuntu-24.04-client.zip.48254959684.enc.part001","bytes":33554432,"sha256":"852b1f9f798d5c63ac4beee0cb727a1fa0e5ac5aeb9b8dc2454098dcd0d43c5b"},{"path":"td-installer-ubuntu-24.04-client.zip.48254959684.enc.part002","bytes":33554432,"sha256":"02c4b49121db64eec7d8cc470e3d0821ba9212435e49a85f01a18657f4dd9ec9"},{"path":"td-installer-ubuntu-24.04-client.zip.48254959684.enc.part003","bytes":21335020,"sha256":"e972f6645e121040dacdd61185060bcdf3f93d85e246b6c5c6c770d9f49d7133"}]},{"name":"td-installer-ubuntu-24.04-owner.zip","version":"0.5.4","sourceRun":48254959684,"bytes":121641412,"sha256":"ad8e880e999d5877367a3555c0215785ba372939a8e46bfcba4604ff29f975af","encryptedSha256":"faff232d07d2590590f2e4fdb869f2f84167cc845a310ccd20de5b7c2919035f","parts":[{"path":"td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part000","bytes":33554432,"sha256":"57314018a9c7a50573323d68802c84317726442c171e6b2039a54f8d33851355"},{"path":"td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part001","bytes":33554432,"sha256":"9733453e7ae5559e5ded3abc8d2209edc35c040cfce6bbe58aca7423bc956aab"},{"path":"td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part002","bytes":33554432,"sha256":"8edd9834743b502939ee5157f565fb917f1387def7db852e3b494df9dc5abc67"},{"path":"td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part003","bytes":20978528,"sha256":"b9e9ea2db90c1530fecd63a6f2afbe11c07698dde5b0a749aa1e87727b9c9b37"}]},{"name":"td-installer-ubuntu-24.04-server.zip","version":"0.5.4","sourceRun":48254959684,"bytes":126934566,"sha256":"68abab7c6498b3acfc376c3e5aabaeb8c4bc598fe8d12077fcee155319de2870","encryptedSha256":"176a6d45e04fc5c56ab4c4d1ee9d990203a5d99f8ee0761f160ea95d05b67c09","parts":[{"path":"td-installer-ubuntu-24.04-server.zip.48254959684.enc.part000","bytes":33554432,"sha256":"9405e973102a3ee191f421389e830200a501b1254d2f4a5718dc0bc2e2632055"},{"path":"td-installer-ubuntu-24.04-server.zip.48254959684.enc.part001","bytes":33554432,"sha256":"a69ad7e2c93efe22656c8285dbbd3a5102284b26fecf0933a66e6509fa92ca76"},{"path":"td-installer-ubuntu-24.04-server.zip.48254959684.enc.part002","bytes":33554432,"sha256":"491ffc6d466a245bce0d39936c0130a95b521628122639f40b03e1d7a725df2a"},{"path":"td-installer-ubuntu-24.04-server.zip.48254959684.enc.part003","bytes":26271682,"sha256":"800c254e5a346001278d455ce24a2b75bad37ac5754d38625bff213ab1875e3d"}]},{"name":"td-installer-ubuntu-24.04-simulator.zip","version":"0.5.4","sourceRun":48254959684,"bytes":121666198,"sha256":"fedf4d9dd805e2a5d357a882d200ffde976b9f168f87ea5d37875bf1bc415cde","encryptedSha256":"3dfa3516a93212eaf6874d4ad7c378e0e84fbf5200b39b1e704613fe5e531780","parts":[{"path":"td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part000","bytes":33554432,"sha256":"0709068dd30f3559883d556d2a843bd41c16506a2b2209744d3d1bf9a7eb5731"},{"path":"td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part001","bytes":33554432,"sha256":"84921f02f14952f8d4e0a151db0b9be77f9b378badc7461567da5c5f440570c6"},{"path":"td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part002","bytes":33554432,"sha256":"ba4a779fda0e4a5e5f245b59d9fe84f74780a2e2c8d83f816a9dbf55dc0cee87"},{"path":"td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part003","bytes":21003314,"sha256":"e815019b9f68541c37e6de5b9ec6ea85eacfbb7b3907ffd0dcc9db48815daed7"}]},{"name":"td-installer-windows-latest-client.zip","version":"0.5.4","sourceRun":48254959669,"bytes":42698409,"sha256":"92dbc873004323290e1a03673e6a8b4a59a68dac7e32a04dad3f759704aeaa2c","encryptedSha256":"8fb67ba644ae32217120ecd10266c2466fe68767494a955bb2922ee333ab82a3","parts":[{"path":"td-installer-windows-latest-client.zip.48254959669.enc.part000","bytes":33554432,"sha256":"a5f7ff6295bb91d8db821077d7b6216e4223292646b7dd28eb8155e035389e93"},{"path":"td-installer-windows-latest-client.zip.48254959669.enc.part001","bytes":9144389,"sha256":"8de8f0a3cfc2ff2abb53ba96b3d21689d28ba92b5f05a79a90c64c5cc43765b5"}]},{"name":"td-installer-windows-latest-owner.zip","version":"0.5.4","sourceRun":48254959669,"bytes":42474367,"sha256":"0e34d02e917b08b58615b14bef81f6ec4864bce955f7e2a43595a2260f2bb2f3","encryptedSha256":"c84f476df9856cf43e02b6959f05d4347de017f85ba04c35cd3bea758de8aa1f","parts":[{"path":"td-installer-windows-latest-owner.zip.48254959669.enc.part000","bytes":33554432,"sha256":"b804f788c585bf17a5de3e3091b92911420e67b4aa24c07c07b0835d5b79ebab"},{"path":"td-installer-windows-latest-owner.zip.48254959669.enc.part001","bytes":8920347,"sha256":"680e4f202fc97bc324366b3b2dc74e74c07d099220d5283997f06dae4a1af1f7"}]},{"name":"td-installer-windows-latest-server.zip","version":"0.5.4","sourceRun":48254959669,"bytes":44529317,"sha256":"e3ddf159b405a957cfb88c2664d5b43a3f0ca864f256ec0e9bfa916255cb09dc","encryptedSha256":"ce2ffc4bc1fefa0074ec9b38b0177215e105a4e1fc03ab13ab93965819f07393","parts":[{"path":"td-installer-windows-latest-server.zip.48254959669.enc.part000","bytes":33554432,"sha256":"e11c5a1060f259e90f3ffe7ca6beca80b75bbc7f03cdf5423cf62f1191cee231"},{"path":"td-installer-windows-latest-server.zip.48254959669.enc.part001","bytes":10975297,"sha256":"d12298d26ed9612e7356fff67e46670521345409a27047c529235e872f735cd1"}]},{"name":"td-installer-windows-latest-simulator.zip","version":"0.5.4","sourceRun":48254959669,"bytes":42485857,"sha256":"20984ce31cb2b4999fddabdc7e0935490d0f80edafb684e8e4c1b489510acecf","encryptedSha256":"640aa065e62f960542afdf2f8e9fd90504fb548e21b5d5d61f0c6bc1a1ce9cf4","parts":[{"path":"td-installer-windows-latest-simulator.zip.48254959669.enc.part000","bytes":33554432,"sha256":"24cfc68b8e0fd4e3975aa22303052e965ca6511a11305bf1d543c05e8f8cd551"},{"path":"td-installer-windows-latest-simulator.zip.48254959669.enc.part001","bytes":8931837,"sha256":"1d18dd94935528d998f3aa0efd1d4cdbc9d0c10ff03f2cd085a2c78590afe75e"}]},{"name":"td-notarized-mac-client.zip","version":"0.5.4","sourceRun":48254959669,"bytes":194978787,"sha256":"1f705ed22bc39e82c2d8050907fa6c64d251d30a9333c9682dac004fc5a4b300","encryptedSha256":"27db69bc7ea037ff178fea27dd551509bd87daf1fab196b23da31e5240b0c772","parts":[{"path":"td-notarized-mac-client.zip.48254959669.enc.part000","bytes":33554432,"sha256":"efd0ec09396d5396ad743501332251486fcfea6969c896e53890a74ff72417e3"},{"path":"td-notarized-mac-client.zip.48254959669.enc.part001","bytes":33554432,"sha256":"48cd340b9b0f15946699f82a6ce2ef55cb8f51fa171656771106f47c0da4fd09"},{"path":"td-notarized-mac-client.zip.48254959669.enc.part002","bytes":33554432,"sha256":"d6d23df2fda4d4a4897167a6186d8625f730d0dc31ad906a218efc0d4e11b277"},{"path":"td-notarized-mac-client.zip.48254959669.enc.part003","bytes":33554432,"sha256":"3aab3fc354164ab5a8927220625c157ec6bd7ac0cdcf9645d4fabb9337697ecb"},{"path":"td-notarized-mac-client.zip.48254959669.enc.part004","bytes":33554432,"sha256":"327441cb58bd9818b2fefebb8bfc1a238b9826b0e4b8f025ebb59f03692584ff"},{"path":"td-notarized-mac-client.zip.48254959669.enc.part005","bytes":27207039,"sha256":"66e037b19b01808066d57cc41c4613fe81746235aa4c73120a109bc3488cdc75"}]},{"name":"td-notarized-mac-owner.zip","version":"0.5.4","sourceRun":48254959669,"bytes":194610204,"sha256":"f4b05909446bd38c43dd2c05319ec10816b717fcedd51513702c82a47fe5d022","encryptedSha256":"34674f91c0f6084678f64f7a304cd2a5b69e7b4adfb484aba82d85fd6c2421ff","parts":[{"path":"td-notarized-mac-owner.zip.48254959669.enc.part000","bytes":33554432,"sha256":"c48c20ee9df5c22af579594fe02c9de28c4a2527e5039c9d55750656660edc4a"},{"path":"td-notarized-mac-owner.zip.48254959669.enc.part001","bytes":33554432,"sha256":"d021bef90fc9eabaa4c562059c45209be32437215803695e3fdd3e3bc29ef94f"},{"path":"td-notarized-mac-owner.zip.48254959669.enc.part002","bytes":33554432,"sha256":"1b691cc5d36808932a0522fa2cc761f26a908ab88ad524bc7fef1352a3037f91"},{"path":"td-notarized-mac-owner.zip.48254959669.enc.part003","bytes":33554432,"sha256":"cd5d31e6ef4c34d20fbc48566eb82266c91b13aeeab49c35b17abaa86ef5cda9"},{"path":"td-notarized-mac-owner.zip.48254959669.enc.part004","bytes":33554432,"sha256":"4cbcaf24ff345a7261c3800de640c89b16b721f29310f2e214670cfd96218637"},{"path":"td-notarized-mac-owner.zip.48254959669.enc.part005","bytes":26838456,"sha256":"3a26e15593e806b467968fc3fd652b95bdb0c58d16e24ec57831cdf15a7b6fa0"}]},{"name":"td-notarized-mac-server.zip","version":"0.5.4","sourceRun":48254959669,"bytes":205308598,"sha256":"08d6d70d402252e1aafa2fa2c542783f0c43902535a10243048ce20b88f05584","encryptedSha256":"f63830ed0bf348e56e8d8b357a5ddfcf1e8bd398aab7567e1b5a07e09fd11e5e","parts":[{"path":"td-notarized-mac-server.zip.48254959669.enc.part000","bytes":33554432,"sha256":"0e4a403f829fb26dd0d3acb86f2fbbea5261ea2b2c9660b0cd7924cb5030b090"},{"path":"td-notarized-mac-server.zip.48254959669.enc.part001","bytes":33554432,"sha256":"356aed21af33355b6b365313c24c2b9edc36ba82cc3464138ec80e592c658ea6"},{"path":"td-notarized-mac-server.zip.48254959669.enc.part002","bytes":33554432,"sha256":"181e17bc8804cbc23ef6925cdc5d73b60842278607e54c1b7078e44d001aa434"},{"path":"td-notarized-mac-server.zip.48254959669.enc.part003","bytes":33554432,"sha256":"c8b5867f66e96098c44fe756af8bbbceda6357c45ed584e205018d48e5c4d349"},{"path":"td-notarized-mac-server.zip.48254959669.enc.part004","bytes":33554432,"sha256":"238b51693c967eb514a85646d67ce498336849bfb69067f2e78ad4914b50646d"},{"path":"td-notarized-mac-server.zip.48254959669.enc.part005","bytes":33554432,"sha256":"cd3b88713fa7d5f22dfe0e1f543ed5463c84da925cc44a67fa12ca81d8397a24"},{"path":"td-notarized-mac-server.zip.48254959669.enc.part006","bytes":3982418,"sha256":"6ecf563c938ab9c811875d6c514806bb3a103d50d9d783156fc89a805a82b81a"}]},{"name":"td-notarized-mac-simulator.zip","version":"0.5.4","sourceRun":48254959669,"bytes":193900042,"sha256":"aedb33a54975688311fd380563a80e22abb4a99a4fec300950c34ace6a00c80d","encryptedSha256":"f449fdeaaf84f9ebb021227cc0264726cb23cfedce493f91751c313d7379592e","parts":[{"path":"td-notarized-mac-simulator.zip.48254959669.enc.part000","bytes":33554432,"sha256":"6714d0f3606f2c13e0a3099e328debc6ea01dfe32cd52ad57f2fd8a82151ceb0"},{"path":"td-notarized-mac-simulator.zip.48254959669.enc.part001","bytes":33554432,"sha256":"070e4a7e426355b9c6bbb109cf8face54aefe9d683152c038f6e70b39050b874"},{"path":"td-notarized-mac-simulator.zip.48254959669.enc.part002","bytes":33554432,"sha256":"56fc4f6b389a7621986d30c776fcd952fbd3866b3514d9197255fbb31887c6e5"},{"path":"td-notarized-mac-simulator.zip.48254959669.enc.part003","bytes":33554432,"sha256":"b6defcf930adcda02e207bee79734bc0d7487178cf9a9f7d9ae8dfa708440df6"},{"path":"td-notarized-mac-simulator.zip.48254959669.enc.part004","bytes":33554432,"sha256":"5022ba46bb9937b98cd8a65ad70bc65a7b461788b14b63b6b70a750dfbfd6124"},{"path":"td-notarized-mac-simulator.zip.48254959669.enc.part005","bytes":26128294,"sha256":"cfa5d12ca1646bf3591ae8ad7a4bf8573fd1e6f1e3ffbe7467c55016074a2da2"}]},{"name":"TD-Desktop-0.5.4.pdf","version":"0.5.4","sha256":"9c1825436de449e84a08028bfe5214ac8a3c490260d0bc2bd1fbb0996ad6198c","bytes":13856,"encryptedSha256":"877a3a0d40fae8a216bc75804b20fd0f447045550f5dabae201ba9e92b512030","parts":[{"path":"TD-Desktop-0.5.4.pdf.enc","bytes":14268,"sha256":"877a3a0d40fae8a216bc75804b20fd0f447045550f5dabae201ba9e92b512030"}]}]}
+{
+  "run": 48081960917,
+  "head": "21a351c1b85656ff251841a0f8383b6ecc5e73a8",
+  "files": [
+    {
+      "name": "td-installer-ubuntu-24.04-arm-client.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 108072958,
+      "sha256": "62c444e41ef7d3ae23d7fd60781b8e669d48b3155f84608f0734dd90ea731530",
+      "encryptedSha256": "022c9221891f9aaf4835176714e3ed51226bc43bc0d4605abba9d7dab526256b",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "118a1dfecb99b4d7a626b4af3f79927ffc25a85d1b43ec0a3a2ba354be65f937"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "0c705f11048d9902d5b4d88f81bb00970f66639f61242017f8cb7d449f3220f8"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "3fbedb1b2f5557bf32b28155618531cd07fa7c9fda5837f8b467e4043f708bb6"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-client.zip.48254959684.enc.part003",
+          "bytes": 7410074,
+          "sha256": "35a20a0d397d1e362c1557cc5d5950af1685dd49962fab65d5166ebe51b34fe2"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-arm-owner.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 107721808,
+      "sha256": "ddec831a1795a3f28e3ac81c821d61edc930087d61b516ef84e317fc956926ec",
+      "encryptedSha256": "323429a1587170209be1c658b616a0db418aa818c1ff74fec1c5106a62fe1847",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "f6c027511c1428c2969eee4a2d016bcd91b42de6675504b4a1660336f9dd1416"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "39039ed1bf08356a87939abdf11b6bafd83468381b03582bda93f9a235f361d3"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "6c73d9115b90e49cf4491665355bfb2c97e9bd1a4560cba5bc9a2916859f4f43"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-owner.zip.48254959684.enc.part003",
+          "bytes": 7058924,
+          "sha256": "a30ce123305f130f96b2c695011d48a106f4656befa3f3a071ad7c1461f61f54"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-arm-server.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 113008430,
+      "sha256": "f425ad4af332dd27b04ee5c842ab4b247e3f05ccf2dbc6d0c9795d63bdc6a04d",
+      "encryptedSha256": "b6a83035c0bbac6392818d6b703a3c31c5dfae50aa0552e2b400c0273f31ced3",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "5109f3fef86bf6a2dbe49fd27244f8f2e719c79280063c942a22433225dd0604"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "f78195d49b4f4d28102a456c64ce94345ab7aa19af36e277a3794ee803c67143"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "c97b5226171ec7d2583e9832882199424bb836f030aeb4c271393cf1e1a9bd19"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-server.zip.48254959684.enc.part003",
+          "bytes": 12345546,
+          "sha256": "2d58c533e7c2a54dd2e42821dfa80bcf7cd7f22f44bbe1f64d5a351ed8c68fa7"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-arm-simulator.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 107742754,
+      "sha256": "01ce989df989761d445661f591ec79d2efce2a2922a03726e2291a7128a6c3c9",
+      "encryptedSha256": "1a1634f3aa160b2d5460337f93c77b786c10a6aa542aac33c23dcba2e4264574",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "115605c5ab7fdbedb0ffa6b8c74a52295eadc8d2c61bc665bc8e2ca42b0abd39"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "0a808c07524eebae87517daba44defa9ce5547fe086cf700a379c85cd2d824df"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "e4e5990307004016be08b375b31aafddeafe0ba2e953904adaaf796942fa0b2b"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-arm-simulator.zip.48254959684.enc.part003",
+          "bytes": 7079870,
+          "sha256": "7a41f91dfee74d225ab2ec3ce08f786da95926e2b7e60f30f76690c87a3897a8"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-client.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 121997904,
+      "sha256": "8a0c53209b3c8b717f6ce044a7932c4daaa430cecf519d5403dd1f42767e403b",
+      "encryptedSha256": "cc16e1bb9936f222e0fa21f1f264690cde82d09f795783b0df33c33138003148",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-client.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "3ec729d71622ab10062a919427bf3950b6366062ad372bd32e116398ea47b886"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-client.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "852b1f9f798d5c63ac4beee0cb727a1fa0e5ac5aeb9b8dc2454098dcd0d43c5b"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-client.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "02c4b49121db64eec7d8cc470e3d0821ba9212435e49a85f01a18657f4dd9ec9"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-client.zip.48254959684.enc.part003",
+          "bytes": 21335020,
+          "sha256": "e972f6645e121040dacdd61185060bcdf3f93d85e246b6c5c6c770d9f49d7133"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-owner.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 121641412,
+      "sha256": "ad8e880e999d5877367a3555c0215785ba372939a8e46bfcba4604ff29f975af",
+      "encryptedSha256": "faff232d07d2590590f2e4fdb869f2f84167cc845a310ccd20de5b7c2919035f",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "57314018a9c7a50573323d68802c84317726442c171e6b2039a54f8d33851355"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "9733453e7ae5559e5ded3abc8d2209edc35c040cfce6bbe58aca7423bc956aab"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "8edd9834743b502939ee5157f565fb917f1387def7db852e3b494df9dc5abc67"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-owner.zip.48254959684.enc.part003",
+          "bytes": 20978528,
+          "sha256": "b9e9ea2db90c1530fecd63a6f2afbe11c07698dde5b0a749aa1e87727b9c9b37"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-server.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 126934566,
+      "sha256": "68abab7c6498b3acfc376c3e5aabaeb8c4bc598fe8d12077fcee155319de2870",
+      "encryptedSha256": "176a6d45e04fc5c56ab4c4d1ee9d990203a5d99f8ee0761f160ea95d05b67c09",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-server.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "9405e973102a3ee191f421389e830200a501b1254d2f4a5718dc0bc2e2632055"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-server.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "a69ad7e2c93efe22656c8285dbbd3a5102284b26fecf0933a66e6509fa92ca76"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-server.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "491ffc6d466a245bce0d39936c0130a95b521628122639f40b03e1d7a725df2a"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-server.zip.48254959684.enc.part003",
+          "bytes": 26271682,
+          "sha256": "800c254e5a346001278d455ce24a2b75bad37ac5754d38625bff213ab1875e3d"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-ubuntu-24.04-simulator.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959684,
+      "bytes": 121666198,
+      "sha256": "fedf4d9dd805e2a5d357a882d200ffde976b9f168f87ea5d37875bf1bc415cde",
+      "encryptedSha256": "3dfa3516a93212eaf6874d4ad7c378e0e84fbf5200b39b1e704613fe5e531780",
+      "parts": [
+        {
+          "path": "td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part000",
+          "bytes": 33554432,
+          "sha256": "0709068dd30f3559883d556d2a843bd41c16506a2b2209744d3d1bf9a7eb5731"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part001",
+          "bytes": 33554432,
+          "sha256": "84921f02f14952f8d4e0a151db0b9be77f9b378badc7461567da5c5f440570c6"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part002",
+          "bytes": 33554432,
+          "sha256": "ba4a779fda0e4a5e5f245b59d9fe84f74780a2e2c8d83f816a9dbf55dc0cee87"
+        },
+        {
+          "path": "td-installer-ubuntu-24.04-simulator.zip.48254959684.enc.part003",
+          "bytes": 21003314,
+          "sha256": "e815019b9f68541c37e6de5b9ec6ea85eacfbb7b3907ffd0dcc9db48815daed7"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-windows-latest-client.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 42698409,
+      "sha256": "92dbc873004323290e1a03673e6a8b4a59a68dac7e32a04dad3f759704aeaa2c",
+      "encryptedSha256": "8fb67ba644ae32217120ecd10266c2466fe68767494a955bb2922ee333ab82a3",
+      "parts": [
+        {
+          "path": "td-installer-windows-latest-client.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "a5f7ff6295bb91d8db821077d7b6216e4223292646b7dd28eb8155e035389e93"
+        },
+        {
+          "path": "td-installer-windows-latest-client.zip.48254959669.enc.part001",
+          "bytes": 9144389,
+          "sha256": "8de8f0a3cfc2ff2abb53ba96b3d21689d28ba92b5f05a79a90c64c5cc43765b5"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-windows-latest-owner.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 42474367,
+      "sha256": "0e34d02e917b08b58615b14bef81f6ec4864bce955f7e2a43595a2260f2bb2f3",
+      "encryptedSha256": "c84f476df9856cf43e02b6959f05d4347de017f85ba04c35cd3bea758de8aa1f",
+      "parts": [
+        {
+          "path": "td-installer-windows-latest-owner.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "b804f788c585bf17a5de3e3091b92911420e67b4aa24c07c07b0835d5b79ebab"
+        },
+        {
+          "path": "td-installer-windows-latest-owner.zip.48254959669.enc.part001",
+          "bytes": 8920347,
+          "sha256": "680e4f202fc97bc324366b3b2dc74e74c07d099220d5283997f06dae4a1af1f7"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-windows-latest-server.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 44529317,
+      "sha256": "e3ddf159b405a957cfb88c2664d5b43a3f0ca864f256ec0e9bfa916255cb09dc",
+      "encryptedSha256": "ce2ffc4bc1fefa0074ec9b38b0177215e105a4e1fc03ab13ab93965819f07393",
+      "parts": [
+        {
+          "path": "td-installer-windows-latest-server.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "e11c5a1060f259e90f3ffe7ca6beca80b75bbc7f03cdf5423cf62f1191cee231"
+        },
+        {
+          "path": "td-installer-windows-latest-server.zip.48254959669.enc.part001",
+          "bytes": 10975297,
+          "sha256": "d12298d26ed9612e7356fff67e46670521345409a27047c529235e872f735cd1"
+        }
+      ]
+    },
+    {
+      "name": "td-installer-windows-latest-simulator.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 42485857,
+      "sha256": "20984ce31cb2b4999fddabdc7e0935490d0f80edafb684e8e4c1b489510acecf",
+      "encryptedSha256": "640aa065e62f960542afdf2f8e9fd90504fb548e21b5d5d61f0c6bc1a1ce9cf4",
+      "parts": [
+        {
+          "path": "td-installer-windows-latest-simulator.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "24cfc68b8e0fd4e3975aa22303052e965ca6511a11305bf1d543c05e8f8cd551"
+        },
+        {
+          "path": "td-installer-windows-latest-simulator.zip.48254959669.enc.part001",
+          "bytes": 8931837,
+          "sha256": "1d18dd94935528d998f3aa0efd1d4cdbc9d0c10ff03f2cd085a2c78590afe75e"
+        }
+      ]
+    },
+    {
+      "name": "td-notarized-mac-client.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 194978787,
+      "sha256": "1f705ed22bc39e82c2d8050907fa6c64d251d30a9333c9682dac004fc5a4b300",
+      "encryptedSha256": "27db69bc7ea037ff178fea27dd551509bd87daf1fab196b23da31e5240b0c772",
+      "parts": [
+        {
+          "path": "td-notarized-mac-client.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "efd0ec09396d5396ad743501332251486fcfea6969c896e53890a74ff72417e3"
+        },
+        {
+          "path": "td-notarized-mac-client.zip.48254959669.enc.part001",
+          "bytes": 33554432,
+          "sha256": "48cd340b9b0f15946699f82a6ce2ef55cb8f51fa171656771106f47c0da4fd09"
+        },
+        {
+          "path": "td-notarized-mac-client.zip.48254959669.enc.part002",
+          "bytes": 33554432,
+          "sha256": "d6d23df2fda4d4a4897167a6186d8625f730d0dc31ad906a218efc0d4e11b277"
+        },
+        {
+          "path": "td-notarized-mac-client.zip.48254959669.enc.part003",
+          "bytes": 33554432,
+          "sha256": "3aab3fc354164ab5a8927220625c157ec6bd7ac0cdcf9645d4fabb9337697ecb"
+        },
+        {
+          "path": "td-notarized-mac-client.zip.48254959669.enc.part004",
+          "bytes": 33554432,
+          "sha256": "327441cb58bd9818b2fefebb8bfc1a238b9826b0e4b8f025ebb59f03692584ff"
+        },
+        {
+          "path": "td-notarized-mac-client.zip.48254959669.enc.part005",
+          "bytes": 27207039,
+          "sha256": "66e037b19b01808066d57cc41c4613fe81746235aa4c73120a109bc3488cdc75"
+        }
+      ]
+    },
+    {
+      "name": "td-notarized-mac-owner.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 194610204,
+      "sha256": "f4b05909446bd38c43dd2c05319ec10816b717fcedd51513702c82a47fe5d022",
+      "encryptedSha256": "34674f91c0f6084678f64f7a304cd2a5b69e7b4adfb484aba82d85fd6c2421ff",
+      "parts": [
+        {
+          "path": "td-notarized-mac-owner.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "c48c20ee9df5c22af579594fe02c9de28c4a2527e5039c9d55750656660edc4a"
+        },
+        {
+          "path": "td-notarized-mac-owner.zip.48254959669.enc.part001",
+          "bytes": 33554432,
+          "sha256": "d021bef90fc9eabaa4c562059c45209be32437215803695e3fdd3e3bc29ef94f"
+        },
+        {
+          "path": "td-notarized-mac-owner.zip.48254959669.enc.part002",
+          "bytes": 33554432,
+          "sha256": "1b691cc5d36808932a0522fa2cc761f26a908ab88ad524bc7fef1352a3037f91"
+        },
+        {
+          "path": "td-notarized-mac-owner.zip.48254959669.enc.part003",
+          "bytes": 33554432,
+          "sha256": "cd5d31e6ef4c34d20fbc48566eb82266c91b13aeeab49c35b17abaa86ef5cda9"
+        },
+        {
+          "path": "td-notarized-mac-owner.zip.48254959669.enc.part004",
+          "bytes": 33554432,
+          "sha256": "4cbcaf24ff345a7261c3800de640c89b16b721f29310f2e214670cfd96218637"
+        },
+        {
+          "path": "td-notarized-mac-owner.zip.48254959669.enc.part005",
+          "bytes": 26838456,
+          "sha256": "3a26e15593e806b467968fc3fd652b95bdb0c58d16e24ec57831cdf15a7b6fa0"
+        }
+      ]
+    },
+    {
+      "name": "td-notarized-mac-server.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 205308598,
+      "sha256": "08d6d70d402252e1aafa2fa2c542783f0c43902535a10243048ce20b88f05584",
+      "encryptedSha256": "f63830ed0bf348e56e8d8b357a5ddfcf1e8bd398aab7567e1b5a07e09fd11e5e",
+      "parts": [
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "0e4a403f829fb26dd0d3acb86f2fbbea5261ea2b2c9660b0cd7924cb5030b090"
+        },
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part001",
+          "bytes": 33554432,
+          "sha256": "356aed21af33355b6b365313c24c2b9edc36ba82cc3464138ec80e592c658ea6"
+        },
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part002",
+          "bytes": 33554432,
+          "sha256": "181e17bc8804cbc23ef6925cdc5d73b60842278607e54c1b7078e44d001aa434"
+        },
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part003",
+          "bytes": 33554432,
+          "sha256": "c8b5867f66e96098c44fe756af8bbbceda6357c45ed584e205018d48e5c4d349"
+        },
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part004",
+          "bytes": 33554432,
+          "sha256": "238b51693c967eb514a85646d67ce498336849bfb69067f2e78ad4914b50646d"
+        },
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part005",
+          "bytes": 33554432,
+          "sha256": "cd3b88713fa7d5f22dfe0e1f543ed5463c84da925cc44a67fa12ca81d8397a24"
+        },
+        {
+          "path": "td-notarized-mac-server.zip.48254959669.enc.part006",
+          "bytes": 3982418,
+          "sha256": "6ecf563c938ab9c811875d6c514806bb3a103d50d9d783156fc89a805a82b81a"
+        }
+      ]
+    },
+    {
+      "name": "td-notarized-mac-simulator.zip",
+      "version": "0.5.4",
+      "sourceRun": 48254959669,
+      "bytes": 193900042,
+      "sha256": "aedb33a54975688311fd380563a80e22abb4a99a4fec300950c34ace6a00c80d",
+      "encryptedSha256": "f449fdeaaf84f9ebb021227cc0264726cb23cfedce493f91751c313d7379592e",
+      "parts": [
+        {
+          "path": "td-notarized-mac-simulator.zip.48254959669.enc.part000",
+          "bytes": 33554432,
+          "sha256": "6714d0f3606f2c13e0a3099e328debc6ea01dfe32cd52ad57f2fd8a82151ceb0"
+        },
+        {
+          "path": "td-notarized-mac-simulator.zip.48254959669.enc.part001",
+          "bytes": 33554432,
+          "sha256": "070e4a7e426355b9c6bbb109cf8face54aefe9d683152c038f6e70b39050b874"
+        },
+        {
+          "path": "td-notarized-mac-simulator.zip.48254959669.enc.part002",
+          "bytes": 33554432,
+          "sha256": "56fc4f6b389a7621986d30c776fcd952fbd3866b3514d9197255fbb31887c6e5"
+        },
+        {
+          "path": "td-notarized-mac-simulator.zip.48254959669.enc.part003",
+          "bytes": 33554432,
+          "sha256": "b6defcf930adcda02e207bee79734bc0d7487178cf9a9f7d9ae8dfa708440df6"
+        },
+        {
+          "path": "td-notarized-mac-simulator.zip.48254959669.enc.part004",
+          "bytes": 33554432,
+          "sha256": "5022ba46bb9937b98cd8a65ad70bc65a7b461788b14b63b6b70a750dfbfd6124"
+        },
+        {
+          "path": "td-notarized-mac-simulator.zip.48254959669.enc.part005",
+          "bytes": 26128294,
+          "sha256": "cfa5d12ca1646bf3591ae8ad7a4bf8573fd1e6f1e3ffbe7467c55016074a2da2"
+        }
+      ]
+    },
+    {
+      "name": "TD-Complete-Installation-and-Operations-0.5.4.pdf",
+      "version": "0.5.4",
+      "sha256": "6e2f27742db2e5744ed8c4f889f8edcb50ceaa66afee90e5439c87b3f3ddf281",
+      "bytes": 176542,
+      "encryptedSha256": "f7eb55b7a3f476e21c53b5fe0fa6bc476f0478f0cb98aa5c0d22b166a9ac1b10",
+      "parts": [
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part000",
+          "bytes": 18000,
+          "sha256": "00e4f2b2d17525bee1d84462a2526eed1723489f5b8b0c193ba672ec05612bef"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part001",
+          "bytes": 18000,
+          "sha256": "456ab92252eebab51ade2da5a317c967d9911f2d8bbb2bf97e9574f02c083616"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part002",
+          "bytes": 18000,
+          "sha256": "a9e8cece8da113b453e8107d57734801c85f318554c2e9389d2ffd3d28c8c5a0"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part003",
+          "bytes": 18000,
+          "sha256": "bf80881eb0a9b29a78f8748b2efc2338e90694f3c4582c8be52f009281d06d60"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part004",
+          "bytes": 18000,
+          "sha256": "9e4bedba662d2a9bff2bfabdb8a6f9ffb93485a72afa13f9f953463d680ef714"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part005",
+          "bytes": 18000,
+          "sha256": "e526463d451dfcd212d5103304b3f0f3ad0d07dccfe3bf001a1294dacb78d55a"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part006",
+          "bytes": 18000,
+          "sha256": "af6d4f6ce2885093e4f61b8ddb8a7821a2ccd611bc186de3afee63e30b0d67c6"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part007",
+          "bytes": 18000,
+          "sha256": "6ab7eaf5307a13c864182cb475772af8198517e38c41e700fff9b15edf0a2a0e"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part008",
+          "bytes": 18000,
+          "sha256": "2633c7b09de365c5a6124256e17e63b578482022ec87081808e578288d2d28eb"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part009",
+          "bytes": 14954,
+          "sha256": "742ab9b37f785ddaa3ace857faab2e7e75af6e64cc2612c15682f7b30c16967f"
+        }
+      ]
+    }
+  ]
+}
