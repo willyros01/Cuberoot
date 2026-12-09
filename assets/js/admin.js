@@ -488,7 +488,11 @@ function restrictedDownloadsTab() {
         if(!valid.length){status.textContent='Awaiting encrypted publication. Refresh after the publishing workflow completes.';return;}
         const release=valid[0];
         const run=release.tag_name.split('-')[2];
-        const base='https://raw.githubusercontent.com/willyros01/Cuberoot/td-downloads-'+run+'-'+state.tdDownloads.fingerprint+'/';
+        const branch='td-downloads-'+run+'-'+state.tdDownloads.fingerprint;
+        const ref=await repo.json('/git/ref/heads/'+encodeURIComponent(branch));
+        const commit=ref.object?.sha;
+        if(!/^[a-f0-9]{40}$/.test(commit))throw Error('Invalid download catalog reference');
+        const base=`https://raw.githubusercontent.com/${SITE.owner}/${SITE.repo}/${commit}/`;
         const read=async(path)=>{const r=await fetch(base+path,{cache:'no-store'});if(!r.ok)throw Error('Download storage not ready (HTTP '+r.status+')');return r;};
         const manifest=await (await read('manifest.json')).json();
         if(manifest.run!==Number(run)||!Array.isArray(manifest.files))throw Error('Invalid package manifest');
