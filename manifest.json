@@ -490,59 +490,114 @@
     {
       "name": "TD-Complete-Installation-and-Operations-0.5.4.pdf",
       "version": "0.5.4",
-      "sha256": "6e2f27742db2e5744ed8c4f889f8edcb50ceaa66afee90e5439c87b3f3ddf281",
-      "bytes": 176542,
-      "encryptedSha256": "f7eb55b7a3f476e21c53b5fe0fa6bc476f0478f0cb98aa5c0d22b166a9ac1b10",
+      "sha256": "b280616012038c486ad70671ad49de2a8fe01b5e847171b796d16fa69fbd8f9b",
+      "bytes": 441489,
+      "encryptedSha256": "fe9c59d3d608623b317a7ab7968dc3f5ce1809e9f2f7bbb5bbd738a6ba25f888",
       "parts": [
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part000",
-          "bytes": 18000,
-          "sha256": "00e4f2b2d17525bee1d84462a2526eed1723489f5b8b0c193ba672ec05612bef"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part000",
+          "bytes": 22000,
+          "sha256": "f5997fec4f53acda3fc5cf0dd2784df2c4705dc9faff8b96ead174edf8479ff4"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part001",
-          "bytes": 18000,
-          "sha256": "456ab92252eebab51ade2da5a317c967d9911f2d8bbb2bf97e9574f02c083616"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part001",
+          "bytes": 22000,
+          "sha256": "19dcd15c86df137eaf7d20fa84a75cceede56986f157e5174117db9c685f0b81"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part002",
-          "bytes": 18000,
-          "sha256": "a9e8cece8da113b453e8107d57734801c85f318554c2e9389d2ffd3d28c8c5a0"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part002",
+          "bytes": 22000,
+          "sha256": "e37ba0930a3a0e84ecb123f4d66962b63ce3e6702bed16310fd12e1438ac52c0"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part003",
-          "bytes": 18000,
-          "sha256": "bf80881eb0a9b29a78f8748b2efc2338e90694f3c4582c8be52f009281d06d60"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part003",
+          "bytes": 22000,
+          "sha256": "c8583872bc79803250c925c7ec4167e653b2c0c83aaace4d6312dcad6cb6d81f"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part004",
-          "bytes": 18000,
-          "sha256": "9e4bedba662d2a9bff2bfabdb8a6f9ffb93485a72afa13f9f953463d680ef714"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part004",
+          "bytes": 22000,
+          "sha256": "4bde3af8b0a5c5ae9fa9e33ec048f41d6b22e95704e4154c9ef7c959f98c3309"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part005",
-          "bytes": 18000,
-          "sha256": "e526463d451dfcd212d5103304b3f0f3ad0d07dccfe3bf001a1294dacb78d55a"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part005",
+          "bytes": 22000,
+          "sha256": "26817e6ab9c03b07bfa7ee45727e38a42b3404857ebf66cc212384d2de8a2e79"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part006",
-          "bytes": 18000,
-          "sha256": "af6d4f6ce2885093e4f61b8ddb8a7821a2ccd611bc186de3afee63e30b0d67c6"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part006",
+          "bytes": 22000,
+          "sha256": "8a88e071a7d6d8af400ab798d12552214b7ea48dc4a84f12a7458e48be3b2693"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part007",
-          "bytes": 18000,
-          "sha256": "6ab7eaf5307a13c864182cb475772af8198517e38c41e700fff9b15edf0a2a0e"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part007",
+          "bytes": 22000,
+          "sha256": "03ddbd712ce6ba0b45fa4befec541c84bdb23b965e82b9848bbb4d33004c5b01"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part008",
-          "bytes": 18000,
-          "sha256": "2633c7b09de365c5a6124256e17e63b578482022ec87081808e578288d2d28eb"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part008",
+          "bytes": 22000,
+          "sha256": "bca02393e5e7de842400278595776c364bdf8ed07acc8cfdf285b9ac21d04d3c"
         },
         {
-          "path": "TD-Complete-Installation-and-Operations-0.5.4.pdf.enc.part009",
-          "bytes": 14954,
-          "sha256": "742ab9b37f785ddaa3ace857faab2e7e75af6e64cc2612c15682f7b30c16967f"
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part009",
+          "bytes": 22000,
+          "sha256": "3af4da2d814780ffb1125d7d88d989fc0ddbc07b8f88a8fa9c945ffa34447f1e"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part010",
+          "bytes": 22000,
+          "sha256": "7f456e3f661d462888d77598b014f689836568e20c489e6c7eb846bf349eee01"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part011",
+          "bytes": 22000,
+          "sha256": "976a14b32f8337b880bbb06a1390f61953b361237c95bb29673594987e4b7931"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part012",
+          "bytes": 22000,
+          "sha256": "67e88eb3ee1ccba73fae0784b1a4894c32d8267c69c1f9448182bae747b2098a"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part013",
+          "bytes": 22000,
+          "sha256": "cca5ca9a8eda2f2bc68cd0a37fd60086f968b3b7ee4b1770b6c272339ce17366"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part014",
+          "bytes": 22000,
+          "sha256": "cd2c2e668b01810238b0fabfcaa2bc9c5dbbf50ccfe5ee4311df3b1d266d0c22"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part015",
+          "bytes": 22000,
+          "sha256": "eb853b76f6653a4ce3e8f0df94a40afa3e0f6c4bfeb8628c85c6ebfaa45c38b9"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part016",
+          "bytes": 22000,
+          "sha256": "0017ec9a61faf3a56fdf6d72572d2a40fd100a095934af37ca94783cddd32d18"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part017",
+          "bytes": 22000,
+          "sha256": "87a525332d04fb1c2b8673d087d90908e40def7c11bef4184d646079ecccde3c"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part018",
+          "bytes": 22000,
+          "sha256": "cc5f18ef184ee5d006b110ca9c4f4993401bc5de20f4c8cc50006ab591e82f68"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part019",
+          "bytes": 22000,
+          "sha256": "93e4e7228fbb5b0253af1c0486abd760e22e53d97244de257cf1f0e0aa2cd628"
+        },
+        {
+          "path": "TD-Complete-Installation-and-Operations-0.5.4-rfc-b28061601203.enc.part020",
+          "bytes": 1901,
+          "sha256": "e93a02a4089a16090611c20a5df052b42a731bda96a23e6acdd671e90a5963c3"
         }
       ]
     }
