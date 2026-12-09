@@ -1,0 +1,106 @@
+name: Publish TD Windows 0.5.3 (shortcut and Keychain fixes)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/td-windows-053-publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the four tested Windows 0.5.3 installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, io, json, os, pathlib, subprocess, zipfile
+          import requests
+          from cryptography.hazmat.primitives import hashes, serialization
+          from cryptography.hazmat.primitives.asymmetric import padding
+          from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+          # The Windows acceptance run that built, installed, checked every
+          # desktop shortcut, launched each app from it and passed the full
+          # end-to-end test.
+          run_id=48193954632
+          head="05d547f8c1798648af04f7a85fb8fcb161702b2c"
+          version="0.5.3"
+          branch="td-downloads-48081960917-458c9667c8962bb5"
+          components=("server","client","simulator","owner")
+          keyinfo=json.loads(pathlib.Path("vault/td-download-public.json").read_text())
+          der=base64.b64decode(keyinfo["spki"],validate=True)
+          assert hashlib.sha256(der).hexdigest()[:16]==branch.rsplit("-",1)[1]
+          public=serialization.load_der_public_key(der)
+          assert public.key_size==3072
+          base="https://api.github.com/repos/willyros01/transport-desk"
+          session=requests.Session()
+          session.headers.update({"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"})
+          def get(path):
+              r=session.get(base+path,timeout=60);r.raise_for_status();return r.json()
+          def cmd(*args): subprocess.run(args,check=True)
+          def sha(b): return hashlib.sha256(b).hexdigest()
+          def encrypt(content,name):
+              key=AESGCM.generate_key(bit_length=256);iv=os.urandom(12)
+              return public.encrypt(key,padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))+iv+AESGCM(key).encrypt(iv,content,name.encode())
+
+          run=get(f"/actions/runs/{run_id}")
+          assert run["head_sha"]==head and run["head_branch"]=="td-windows-acceptance", "wrong source run"
+          assert run["status"]=="completed" and run["conclusion"]=="success", "source run did not pass"
+          artifacts=[a for a in get(f"/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"] if a["name"]=="td-validated-windows" and not a["expired"]]
+          assert len(artifacts)==1, "tested Windows installers not found"
+          a=artifacts[0]
+          r=session.get(f"{base}/actions/artifacts/{a['id']}/zip",timeout=240);r.raise_for_status()
+          outer=r.content
+          assert len(outer)==a["size_in_bytes"] and a["digest"]=="sha256:"+sha(outer), "download damaged"
+
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])/"td-windows-publish"
+          root.mkdir(exist_ok=True);os.chdir(root)
+          cmd("git","init","-b",branch)
+          cmd("git","config","user.name","github-actions[bot]")
+          cmd("git","config","user.email","41898282+github-actions[bot]@users.noreply.github.com")
+          cmd("git","remote","add","origin","https://github.com/"+os.environ["GITHUB_REPOSITORY"]+".git")
+          cmd("gh","auth","setup-git")
+          cmd("git","fetch","--depth=1","--filter=blob:none","origin",branch)
+          cmd("git","reset","--mixed","FETCH_HEAD")
+          manifest=pathlib.Path("manifest.json")
+          manifest.write_bytes(subprocess.check_output(["git","show","HEAD:manifest.json"]))
+          m=json.loads(manifest.read_text())
+          assert m["run"]==48081960917 and len(m["files"])==16
+          wanted={f"td-installer-windows-latest-{c}.zip" for c in components}
+          untouched={f["name"]:f for f in m["files"] if f["name"] not in wanted}
+          assert len(untouched)==12
+
+          with zipfile.ZipFile(io.BytesIO(outer)) as z:
+              assert z.testzip() is None
+              for c in components:
+                  title="TD-"+c.capitalize()
+                  exes=[n for n in z.namelist() if n.startswith(c+"/") and n.endswith(".exe")]
+                  assert len(exes)==1 and exes[0]==f"{c}/{title}_{version}_x64-setup.exe", f"unexpected {c} installer: {exes}"
+                  # Same layout as before: the installer on its own inside the zip.
+                  buf=io.BytesIO()
+                  with zipfile.ZipFile(buf,"w",zipfile.ZIP_DEFLATED) as inner:
+                      inner.writestr(exes[0].split("/",1)[1],z.read(exes[0]))
+                  content=buf.getvalue()
+                  name=f"td-installer-windows-latest-{c}.zip";data=encrypt(content,name);parts=[]
+                  for i,offset in enumerate(range(0,len(data),32*1024*1024)):
+                      part=f"{name}.{run_id}.enc.part{i:03d}";chunk=data[offset:offset+32*1024*1024]
+                      pathlib.Path(part).write_bytes(chunk);cmd("git","add",part)
+                      parts.append({"path":part,"bytes":len(chunk),"sha256":sha(chunk)})
+                  f={"name":name,"sha256":sha(content),"bytes":len(content),"encryptedSha256":sha(data),"parts":parts,"sourceRun":run_id,"version":version}
+                  m["files"]=[f if x["name"]==name else x for x in m["files"]]
+                  print(f"READY {title} {version}",flush=True)
+
+          assert len(m["files"])==16 and {f["name"]:f for f in m["files"] if f["name"] not in wanted}==untouched
+          manifest.write_text(json.dumps(m));cmd("git","add","manifest.json")
+          # One commit for all four, so the download area never shows a mix.
+          cmd("git","commit","-m","Publish tested TD Windows 0.5.3 (shortcut and Keychain fixes)")
+          cmd("git","push","origin","HEAD:refs/heads/"+branch)
+          print("SUMMARY: Windows Server, Client, Simulator and Owner 0.5.3 are now in the restricted downloads. Mac stays 0.5.2. Linux unchanged.")
+          PY
