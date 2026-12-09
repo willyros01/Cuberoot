@@ -1,0 +1,49 @@
+name: Publish Transport Desk 0.5.5 restricted downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-td-055.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 135
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for the tested installers
+        timeout-minutes: 85
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          runs=(48406896792 48406896844 48406896739)
+          while true; do
+            pending=0
+            for run in "${runs[@]}"; do
+              metadata=$(gh api "repos/willyros01/transport-desk/actions/runs/$run")
+              jq -e --arg head 'b7c93280b09c80f35195f1c7d1082145adacb36a' '.head_sha == $head and .head_branch == "td-next-release"' <<< "$metadata" >/dev/null
+              status=$(jq -r '.status' <<< "$metadata")
+              if [[ "$status" == completed ]]; then
+                jq -e '.conclusion == "success"' <<< "$metadata" >/dev/null || { echo "Release check $run did not pass." >&2; exit 1; }
+              else
+                pending=$((pending + 1))
+              fi
+            done
+            (( pending == 0 )) && break
+            echo "Waiting for $pending release checks."
+            sleep 60
+          done
+      - name: Verify, encrypt and publish the accepted installers and manual
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TD_055_DESKTOP_RUN: '48406896792'
+          TD_055_LINUX_RUN: '48406896844'
+          TD_055_VALIDATION_RUN: '48406433813'
+          TD_055_ACCEPTED_HEAD: 'b7c93280b09c80f35195f1c7d1082145adacb36a'
+          TD_055_MANUAL_COMMIT: 'dfcdf104b972a891ceecbb5273a02b8ecb968c6b'
+        run: python3 build/publish-td-055.py
