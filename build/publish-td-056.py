@@ -1,0 +1,236 @@
+"""Publish accepted 0.5.6 installers and manual to Cuberoot Restricted Downloads."""
+import base64
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+import subprocess
+import tempfile
+import urllib.request
+import zipfile
+
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+API = "https://api.github.com/repos/willyros01/transport-desk"
+DESKTOP_RUN = int(os.environ["TD_056_DESKTOP_RUN"])
+LINUX_RUN = int(os.environ["TD_056_LINUX_RUN"])
+VALIDATION_RUN = int(os.environ["TD_056_VALIDATION_RUN"])
+HEAD = os.environ["TD_056_ACCEPTED_HEAD"]
+MANUAL_COMMIT = os.environ["TD_056_MANUAL_COMMIT"]
+VERSION = "0.5.6"
+MANUAL_NAME = f"TD-Complete-Installation-and-Operations-{VERSION}.pdf"
+CATALOG_RUN = 48081960917
+ROLES = ("server", "client", "simulator", "owner")
+MAC = "td-notarized-mac"
+WIN = "td-installer-windows-latest"
+LINUX = {"ubuntu-24.04": "amd64", "ubuntu-24.04-arm": "arm64"}
+PART_SIZE = 32 * 1024 * 1024
+
+
+def sha(content):
+    return hashlib.sha256(content).hexdigest()
+
+
+def command(*args):
+    subprocess.run(args, check=True)
+
+
+def fetch(path):
+    request = urllib.request.Request(
+        API + path,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+    request.add_unredirected_header("Authorization", "Bearer " + os.environ["GH_TOKEN"])
+    with urllib.request.urlopen(request, timeout=240) as response:
+        return response.read()
+
+
+def fetch_json(path):
+    return json.loads(fetch(path))
+
+
+def passed(run_id, branch):
+    run = fetch_json(f"/actions/runs/{run_id}")
+    assert run["head_branch"] == branch, f"Unexpected branch for {run_id}"
+    assert run["status"] == "completed" and run["conclusion"] == "success", f"Run {run_id} did not pass"
+    return run
+
+
+def artifact_catalog(run_id):
+    run = passed(run_id, "td-next-release")
+    assert run["head_sha"] == HEAD, f"Run {run_id} does not match accepted source"
+    artifacts = fetch_json(f"/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
+    result = {}
+    for artifact in artifacts:
+        assert artifact["name"] not in result, "Duplicate artifact name"
+        assert artifact["workflow_run"]["id"] == run_id and artifact["workflow_run"]["head_sha"] == HEAD
+        if not artifact["expired"]:
+            result[artifact["name"]] = artifact
+    return result
+
+
+def archive(artifact):
+    data = fetch(f'/actions/artifacts/{artifact["id"]}/zip')
+    assert len(data) == artifact["size_in_bytes"] and "sha256:" + sha(data) == artifact["digest"]
+    with zipfile.ZipFile(io.BytesIO(data)) as source:
+        assert source.namelist() and source.testzip() is None, f'Invalid ZIP {artifact["name"]}'
+    return data
+
+
+def wrap(source, member):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_STORED) as wrapper:
+        wrapper.writestr(PurePosixPath(member).name, source.read(member))
+    return out.getvalue()
+
+
+def verify_deb(source, member, arch):
+    with tempfile.NamedTemporaryFile(suffix=".deb") as candidate:
+        candidate.write(source.read(member))
+        candidate.flush()
+        for field, value in {"Version": VERSION, "Architecture": arch}.items():
+            actual = subprocess.check_output(["dpkg-deb", "-f", candidate.name, field], text=True).strip()
+            assert actual == value, f"Unexpected {field} in {member}: {actual}"
+
+
+def encrypt(public, content, name):
+    key = AESGCM.generate_key(bit_length=256)
+    iv = os.urandom(12)
+    wrapped = public.encrypt(key, padding.OAEP(mgf=padding.MGF1(hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+    return wrapped + iv + AESGCM(key).encrypt(iv, content, name.encode())
+
+
+def replace_file(entries, public, name, content, source_run):
+    data = encrypt(public, content, name)
+    assert len(data) == len(content) + 412
+    parts = []
+    for number, offset in enumerate(range(0, len(data), PART_SIZE)):
+        part = f"{name}.{source_run}.enc.part{number:03d}"
+        chunk = data[offset:offset + PART_SIZE]
+        Path(part).write_bytes(chunk)
+        command("git", "add", "--", part)
+        parts.append({"path": part, "bytes": len(chunk), "sha256": sha(chunk)})
+    old = entries[name]
+    for part in old["parts"]:
+        if part["path"] not in {new["path"] for new in parts}:
+            command("git", "rm", "--cached", "--", part["path"])
+    entries[name] = {
+        "name": name, "version": VERSION, "sourceRun": source_run, "bytes": len(content),
+        "sha256": sha(content), "encryptedSha256": sha(data), "parts": parts,
+    }
+    print(f"Verified and encrypted {name}", flush=True)
+
+
+def add_staged_manual(entries):
+    command("git", "fetch", "--depth=1", "--filter=blob:none", "origin", "td-056-manual-staging")
+    assert subprocess.check_output(["git", "rev-parse", "FETCH_HEAD"], text=True).strip() == MANUAL_COMMIT
+    entry = json.loads(subprocess.check_output(["git", "show", f"{MANUAL_COMMIT}:td-056-manual-entry.json"]))
+    assert entry["name"] == MANUAL_NAME and entry["version"] == VERSION
+    assembled = hashlib.sha256()
+    total = 0
+    for part in entry["parts"]:
+        name = part["path"]
+        assert name.startswith("TD-Complete-Installation-and-Operations-0.5.6-") and PurePosixPath(name).name == name
+        chunk = subprocess.check_output(["git", "show", f"{MANUAL_COMMIT}:{name}"])
+        assert len(chunk) == part["bytes"] and sha(chunk) == part["sha256"]
+        assembled.update(chunk)
+        total += len(chunk)
+        Path(name).write_bytes(chunk)
+        command("git", "add", "--", name)
+    assert total == entry["bytes"] + 412 and assembled.hexdigest() == entry["encryptedSha256"]
+    manuals = [name for name in entries if name.endswith(".pdf")]
+    assert len(manuals) == 1
+    old = entries.pop(manuals[0])
+    for part in old["parts"]:
+        command("git", "rm", "--cached", "--", part["path"])
+    entries[entry["name"]] = entry
+
+
+def checkpoint(stage, description):
+    command("git", "commit", "-m", description)
+    command("git", "push", "origin", f"HEAD:refs/heads/{stage}")
+
+
+def main():
+    encoded = json.loads(Path("vault/td-download-public.json").read_text())["spki"]
+    der = base64.b64decode(encoded, validate=True)
+    public = serialization.load_der_public_key(der)
+    assert public.key_size == 3072
+    target = f"td-downloads-{CATALOG_RUN}-{sha(der)[:16]}"
+    stage = f'td-056-publish-stage-{os.environ["GITHUB_RUN_ID"]}-{os.environ["GITHUB_RUN_ATTEMPT"]}'
+    desktop = artifact_catalog(DESKTOP_RUN)
+    linux = artifact_catalog(LINUX_RUN)
+    assert passed(VALIDATION_RUN, "td-e2e-validation-056")["head_sha"] == HEAD
+    repo = os.environ["GITHUB_REPOSITORY"]
+    with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as directory:
+        os.chdir(directory)
+        command("git", "init", "-b", stage)
+        command("git", "config", "user.name", "github-actions[bot]")
+        command("git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com")
+        command("git", "remote", "add", "origin", f"https://github.com/{repo}.git")
+        command("gh", "auth", "setup-git")
+        command("git", "fetch", "--depth=1", "--filter=blob:none", "origin", target)
+        command("git", "reset", "--mixed", "FETCH_HEAD")
+        original = subprocess.check_output(["git", "show", "HEAD:manifest.json"])
+        manifest = json.loads(original)
+        assert manifest["run"] == CATALOG_RUN
+        entries = {entry["name"]: entry for entry in manifest["files"]}
+        assert len(entries) == len(manifest["files"])
+        wanted = {f"{prefix}-{role}.zip" for prefix in [MAC, WIN, *(f"td-installer-{name}" for name in LINUX)] for role in ROLES}
+        assert wanted <= entries.keys()
+        if MANUAL_NAME in entries and all(entries[name].get("version") == VERSION for name in wanted):
+            print("All sixteen installers and the manual already show version 0.5.6.")
+            return
+        unchanged = {name: entry for name, entry in entries.items() if name not in wanted and not name.endswith(".pdf")}
+
+        for prefix in (MAC, WIN):
+            for role in ROLES:
+                key = f"{prefix}-{role}"
+                data = archive(desktop[key])
+                with zipfile.ZipFile(io.BytesIO(data)) as source:
+                    if prefix == MAC:
+                        reports = [name for name in source.namelist() if PurePosixPath(name).name == "notary.json"]
+                        disks = [name for name in source.namelist() if name.endswith(".dmg")]
+                        assert len(reports) == len(disks) == 1 and json.loads(source.read(reports[0]))["status"] == "Accepted"
+                    else:
+                        expected = f"TD-{role.capitalize()}_{VERSION}_x64-setup.exe"
+                        assert [PurePosixPath(name).name for name in source.namelist() if name.endswith(".exe")] == [expected]
+                replace_file(entries, public, key + ".zip", data, DESKTOP_RUN)
+                checkpoint(stage, f"Stage encrypted {key} {VERSION}")
+
+        for runner, architecture in LINUX.items():
+            prefix = f"td-linux-{VERSION}-{runner}"
+            for variant, roles in (("customer", ROLES[:3]), ("owner", ROLES[3:])):
+                data = archive(linux[f"{prefix}-{variant}"])
+                with zipfile.ZipFile(io.BytesIO(data)) as source:
+                    packages = [name for name in source.namelist() if name.endswith(".deb")]
+                    assert len(packages) == len(roles)
+                    for role in roles:
+                        candidates = [name for name in packages if variant == "owner" or role in PurePosixPath(name).parts[:-1]]
+                        assert len(candidates) == 1, f"Missing {runner} {role} installer"
+                        member = candidates[0]
+                        verify_deb(source, member, architecture)
+                        replace_file(entries, public, f"td-installer-{runner}-{role}.zip", wrap(source, member), LINUX_RUN)
+                        checkpoint(stage, f"Stage encrypted {runner} {role} {VERSION}")
+
+        add_staged_manual(entries)
+        assert {name: entry for name, entry in entries.items() if name not in wanted and not name.endswith(".pdf")} == unchanged
+        assert all(entries[name]["version"] == VERSION for name in wanted)
+        manifest["files"] = list(entries.values())
+        manifest["head"] = HEAD
+        Path("manifest.json").write_text(json.dumps(manifest) + "\n")
+        command("git", "add", "--", "manifest.json")
+        checkpoint(stage, f"Publish all sixteen Transport Desk {VERSION} installers")
+        command("git", "push", "origin", f"HEAD:refs/heads/{target}")
+        print(f"Published {VERSION} for Mac, Windows, Linux AMD64 and Linux ARM64.")
+        command("git", "push", "origin", "--delete", stage)
+
+
+if __name__ == "__main__":
+    main()
