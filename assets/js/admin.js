@@ -5,7 +5,7 @@ import { el, icon, hydrateIcons, formatDate, formatSize, connectionNotice } from
 import { GitHubRepo } from './github.js?v=1.3.0';
 import * as V from './vault.js?v=1.3.1';
 import { downloadsTab } from './downloads-admin.js?v=2.2.4';
-import { fetchRestrictedPart } from './restricted-download.js?v=1';
+import { fetchRestrictedFile } from './restricted-download.js?v=2';
 
 let restrictedDownloadQueue = Promise.resolve();
 
@@ -499,7 +499,6 @@ function restrictedDownloadsTab() {
         const read=async(path)=>{const r=await fetch(base+path,{cache:'no-store'});if(!r.ok)throw Error('Download storage not ready (HTTP '+r.status+')');return r;};
         const manifest=await (await read('manifest.json')).json();
         if(manifest.run!==Number(run)||!Array.isArray(manifest.files))throw Error('Invalid package manifest');
-        const digest=async(bytes)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
         status.textContent=manifest.files.filter(f=>f.name.endsWith('.zip')).length+' of 16 installers ready to download. More will appear as published.';
         const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04'],['Linux ARM64','td-installer-ubuntu-24.04-arm']];
         const tileIcon=(name)=>{const svg=icon('doc','rd-icon');svg.replaceChildren();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=RD_ICONS[name]||RD_ICONS.doc;svg.append(...g.childNodes);return svg;};
@@ -524,20 +523,12 @@ function restrictedDownloadsTab() {
             status.textContent='Connecting for '+label+'…';
             try{
               if(!state?.tdDownloads||!kek)throw Error('Unlock Publish first.');
-              const data=new Uint8Array(f.bytes+412);let offset=0;
-              for(const p of f.parts){
+              const data=await fetchRestrictedFile(base,f,(received,total)=>{
+                const pct=Math.min(99,Math.floor(received/total*100));
+                setBusy('Downloading '+pct+'%',pct);status.textContent='Downloading '+label+' — '+pct+'%';
+              },()=>{
                 if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
-                if(!/^[a-zA-Z0-9._-]+$/.test(p.path))throw Error('Invalid file path');
-                if(!Number.isSafeInteger(p.bytes)||p.bytes<=0||offset+p.bytes>data.length)throw Error('Invalid part size');
-                const bytes=data.subarray(offset,offset+p.bytes);
-                await fetchRestrictedPart(base+p.path,bytes,received=>{
-                  const pct=Math.min(99,Math.floor((offset+received)/data.length*100));
-                  setBusy('Downloading '+pct+'%',pct);status.textContent='Downloading '+label+' — '+pct+'%';
-                });
-                if(await digest(bytes)!==p.sha256)throw Error('Download integrity check failed');
-                offset+=bytes.length;
-              }
-              if(offset!==data.length||await digest(data)!==f.encryptedSha256)throw Error('Download integrity check failed');
+              });
               setBusy('Unlocking…',null);
               await decrypt(data,f.name);
               btn.classList.add('is-done');metaEl.textContent='Download started';
