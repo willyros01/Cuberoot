@@ -1,0 +1,26 @@
+name: Publish Mac Server batch approval fix to Restricted Downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-td-mac-server-batch-email.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - name: Publish the verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TD_0565_DESKTOP_RUN: '49178670804'
+          TD_0565_LINUX_RUN: '49160199526'
+          TD_0565_ACCEPTED_HEAD: '7d57d0228c3c82d9c6b4668ff86cdabe5d3f87b9'
+        run: python3 build/publish-td-mac-server-batch-email.py
