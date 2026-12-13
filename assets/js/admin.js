@@ -5,6 +5,9 @@ import { el, icon, hydrateIcons, formatDate, formatSize, connectionNotice } from
 import { GitHubRepo } from './github.js?v=1.3.0';
 import * as V from './vault.js?v=1.3.1';
 import { downloadsTab } from './downloads-admin.js?v=2.2.4';
+import { fetchRestrictedPart } from './restricted-download.js?v=1';
+
+let restrictedDownloadQueue = Promise.resolve();
 
 hydrateIcons();
 const root = document.getElementById('admin-root');
@@ -468,14 +471,14 @@ function restrictedDownloadsTab() {
     const decrypt=async (bytes,name)=>{
       if (!state?.tdDownloads || !kek) throw Error('Unlock Publish first.');
       const privateKey=await crypto.subtle.importKey('jwk',state.tdDownloads.privateKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
-      const data=new Uint8Array(bytes);
+      const data=bytes;
       if(data.length<413)throw Error('Invalid encrypted download');
       const raw=await crypto.subtle.decrypt({name:'RSA-OAEP'},privateKey,data.slice(0,384));
       const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
-      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(384,396),additionalData:new TextEncoder().encode(name)},key,data.slice(396));
+      const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(384,396),additionalData:new TextEncoder().encode(name)},key,data.subarray(396));
       if(!state?.tdDownloads || !kek)throw Error('Publish was locked during download.');
       const url=URL.createObjectURL(new Blob([plain],{type:'application/octet-stream'}));
-      const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
       status.textContent='Download ready: '+name;
     };
     const list=el('div',{class:'rd-list'});
@@ -512,28 +515,36 @@ function restrictedDownloadsTab() {
           btn.addEventListener('click',async()=>{
             clearTimeout(finishTimer);
             btn.disabled=true;btn.classList.remove('is-done');btn.classList.add('is-busy');btn.setAttribute('aria-busy','true');
-            bar.hidden=false;actionEl.hidden=true;setBusy('Downloading 0%',0);
-            status.textContent='Downloading '+label+' — 0%';
+            bar.hidden=false;actionEl.hidden=true;setBusy('Waiting to download…',null);
+            const previous=restrictedDownloadQueue;
+            let release;
+            restrictedDownloadQueue=new Promise(resolve=>{release=resolve;});
+            await previous;
+            setBusy('Connecting…',null);
+            status.textContent='Connecting for '+label+'…';
             try{
               if(!state?.tdDownloads||!kek)throw Error('Unlock Publish first.');
               const data=new Uint8Array(f.bytes+412);let offset=0;
               for(const p of f.parts){
                 if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
                 if(!/^[a-zA-Z0-9._-]+$/.test(p.path))throw Error('Invalid file path');
-                const bytes=new Uint8Array(await (await read(p.path)).arrayBuffer());
-                if(bytes.length!==p.bytes||await digest(bytes)!==p.sha256)throw Error('Download integrity check failed');
-                data.set(bytes,offset);offset+=bytes.length;
-                const pct=Math.floor(offset/data.length*100);
-                setBusy('Downloading '+pct+'%',pct);status.textContent='Downloading '+label+' — '+pct+'%';
+                if(!Number.isSafeInteger(p.bytes)||p.bytes<=0||offset+p.bytes>data.length)throw Error('Invalid part size');
+                const bytes=data.subarray(offset,offset+p.bytes);
+                await fetchRestrictedPart(base+p.path,bytes,received=>{
+                  const pct=Math.min(99,Math.floor((offset+received)/data.length*100));
+                  setBusy('Downloading '+pct+'%',pct);status.textContent='Downloading '+label+' — '+pct+'%';
+                });
+                if(await digest(bytes)!==p.sha256)throw Error('Download integrity check failed');
+                offset+=bytes.length;
               }
               if(offset!==data.length||await digest(data)!==f.encryptedSha256)throw Error('Download integrity check failed');
               setBusy('Unlocking…',null);
               await decrypt(data,f.name);
-              btn.classList.add('is-done');metaEl.textContent='Saved to Downloads';
+              btn.classList.add('is-done');metaEl.textContent='Download started';
               finishTimer=setTimeout(()=>{btn.classList.remove('is-done');metaEl.textContent=meta;},8000);
             }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);metaEl.textContent='Failed — try again';
               finishTimer=setTimeout(()=>{metaEl.textContent=meta;},8000);}
-            finally{btn.disabled=false;btn.classList.remove('is-busy');btn.removeAttribute('aria-busy');bar.hidden=true;actionEl.hidden=false;}
+            finally{release();btn.disabled=false;btn.classList.remove('is-busy');btn.removeAttribute('aria-busy');bar.hidden=true;actionEl.hidden=false;}
           });group.append(btn);
         };
         const roles=[['server','Server','server'],['client','Client','client'],['simulator','Simulator','simulator'],['owner','Owner utility','key']];
