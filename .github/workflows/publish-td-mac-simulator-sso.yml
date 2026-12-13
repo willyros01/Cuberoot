@@ -1,0 +1,26 @@
+name: Publish Mac Simulator SSO fix to Restricted Downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-td-mac-simulator-sso.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - name: Publish the verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TD_0564_DESKTOP_RUN: '49146839564'
+          TD_0564_LINUX_RUN: '49124337875'
+          TD_0564_ACCEPTED_HEAD: 'fe1b5b1cc2fc9c0aebecdc9b71f046dde105f5dc'
+        run: python3 build/publish-td-mac-simulator-sso.py
