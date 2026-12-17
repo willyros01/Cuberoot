@@ -1,0 +1,26 @@
+name: Publish Mac Server batch approval Review page to Restricted Downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-td-mac-server-batch-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - name: Publish the verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TD_0565_DESKTOP_RUN: '49200802958'
+          TD_0565_LINUX_RUN: '49160199526'
+          TD_0565_ACCEPTED_HEAD: '7087a9c400616970deaa2461b26b1fd48d06309b'
+        run: python3 build/publish-td-mac-server-batch-review.py
