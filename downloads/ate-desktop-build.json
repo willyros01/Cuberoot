@@ -3,13 +3,13 @@
   "windows": {
     "app": "ATE",
     "platform": "windows-x64",
-    "version": "0.8.9",
-    "build": 33,
-    "run_id": 46249261200,
-    "source_sha": "dcd4c522b81f02c33b634458332efbc012f5a789",
+    "version": "0.8.10",
+    "build": 34,
+    "run_id": 50507078266,
+    "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
     "file": "ate-windows.exe",
-    "sha256": "b94c4365322ad0b3370cd9d87a36a843a036f4ba751c26bcae83a42ea13bc306",
-    "bytes": 5452665,
+    "sha256": "185f0389c12c632f4af8d99164b3610092cc45be72a5828b15497171a820032a",
+    "bytes": 6615871,
     "signature": "unsigned",
     "verification": "ci-installed-and-launched",
     "optional_c_compiler": {
@@ -19,22 +19,22 @@
       "download_bytes": 191037046,
       "verification": "official-download-standard-headers-native-detection"
     },
-    "published_at": "2026-11-29T10:01:36.991Z"
+    "published_at": "2026-12-19T16:05:56.822Z"
   },
   "mac": {
     "app": "ATE",
     "platform": "mac-universal",
-    "version": "0.8.9",
-    "build": 33,
-    "run_id": 46249261200,
-    "source_sha": "dcd4c522b81f02c33b634458332efbc012f5a789",
+    "version": "0.8.10",
+    "build": 34,
+    "run_id": 50507078266,
+    "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
     "file": "ate-mac.dmg",
-    "sha256": "543ab12f2cbb049927de58420d4b0ea0cf20c0e268af2609021d1b8befc29034",
-    "bytes": 12413357,
+    "sha256": "cd92afba0c836b13d248cea88657e63614e285aafe8ec60551545221b40b42f3",
+    "bytes": 14725397,
     "team_id": "VXMLKHF72B",
     "signature": "developer-id",
     "notarization": "Accepted",
     "stapled": true,
-    "published_at": "2026-11-29T10:01:43.220Z"
+    "published_at": "2026-12-19T16:06:05.598Z"
   }
 }
