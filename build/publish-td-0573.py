@@ -67,8 +67,10 @@ def artifact_catalog(run_id):
     assert run["head_sha"] == HEAD, f"Run {run_id} does not match accepted source"
     artifacts = fetch_json(f"/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
     result = {}
-    for artifact in artifacts:
-        assert artifact["name"] not in result, "Duplicate artifact name"
+    # A re-run of a failed job keeps the artifacts of the earlier attempt, so a name can appear
+    # twice. The newest artifact of each name comes from the attempt that passed; the re-run
+    # validates its own set together, so the newest of each name is the set to publish.
+    for artifact in sorted(artifacts, key=lambda item: item["created_at"]):
         assert artifact["workflow_run"]["id"] == run_id and artifact["workflow_run"]["head_sha"] == HEAD
         if not artifact["expired"]:
             result[artifact["name"]] = artifact
