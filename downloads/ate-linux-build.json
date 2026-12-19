@@ -1,21 +1,21 @@
 {
   "app": "ATE",
   "platform": "linux-x64",
-  "version": "0.8.9",
-  "build": 33,
-  "run_id": 46235893145,
-  "source_sha": "9567715196d437b8ea74c1ec12060662047dd77c",
+  "version": "0.8.10",
+  "build": 34,
+  "run_id": 50507078291,
+  "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
   "file": "ate-linux.deb",
-  "sha256": "5791ee2ac068f9adfc16bb679f5bbdc6987fae0598d560c3513ef1cfdac656af",
-  "bytes": 5820706,
+  "sha256": "37d9b8fc7e0207a8e7af598ab2b1320956c52c86e1144d21ec63ef8d38efdc30",
+  "bytes": 6978756,
   "arm64": {
     "platform": "linux-arm64",
     "file": "ate-linux-arm64.deb",
-    "sha256": "0cd7cbc3beb77a906fc14a9a08c625415a198a497745565eb1a22916b7af3297",
-    "bytes": 5715626
+    "sha256": "716e0662fa66400bb5f6ef3746b24d080cb34e1505bb73e30efbe2e5366c251a",
+    "bytes": 6871982
   },
   "signature": "unsigned",
   "verification": "ci-native-verified-installed-and-launched",
   "ubuntu_2604_install_check": "packagekit-passed-amd64-arm64",
-  "published_at": "2026-11-29T07:15:30.809Z"
+  "published_at": "2026-12-19T15:58:51.927Z"
 }
