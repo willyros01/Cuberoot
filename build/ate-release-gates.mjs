@@ -12,7 +12,7 @@ export function verifyWebRelease(report,run,jobs,artifacts){
  source(report,run,coordinated);job(jobs,'browser');artifact(artifacts,report.web_artifact_id,'ate-web-app');
 }
 export function verifyDesktopRelease(report,run,jobs,artifacts){
- const windowsOnly=report.workflow==='ATE Windows website release'&&report.branch==='windows-compiler';
+ const windowsOnly=report.workflow==='ATE Windows website release'&&['windows-compiler','desktop'].includes(report.branch);
  if(!windowsOnly&&(report.workflow!=='ATE Apple and Desktop'||report.branch!=='desktop'))throw Error('Unexpected desktop release');
  if(run.path==='.github/workflows/mac-website-retry.yml'){
   source(report,run,['.github/workflows/mac-website-retry.yml']);
@@ -22,6 +22,11 @@ export function verifyDesktopRelease(report,run,jobs,artifacts){
   artifact(artifacts,report.mac_artifact_id,'ate-mac-website-release');return;
  }
  source(report,run,windowsOnly?['.github/workflows/windows-website.yml']:coordinated);job(jobs,'browser');
+ if(windowsOnly&&report.branch==='desktop'){
+  if(!report.windows_artifact_id||report.mac_artifact_id||report.web_artifact_id)throw Error('Expected a Windows-only desktop report');
+  const windows=jobs.find(x=>x.name==='windows'&&x.conclusion==='success');
+  if(!windows?.steps?.some(x=>x.name==='Verify clean install and repaired Windows shortcuts'&&x.conclusion==='success'))throw Error('Windows shortcut gate not passed');
+ }
  if(report.windows_artifact_id){job(jobs,'windows');artifact(artifacts,report.windows_artifact_id,'ate-windows-x64')}
  if(report.mac_artifact_id){
   job(jobs,'mac-build');

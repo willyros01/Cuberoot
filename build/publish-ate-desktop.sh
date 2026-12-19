@@ -15,7 +15,7 @@ fs.writeFileSync(process.argv[3],Buffer.from(lookup.content,'base64'));
 JS
 node - "$TMP/report.json" <<'JS'
 const r=require(process.argv[2]);
-if(r.app!=='ATE'||!((r.workflow==='ATE Apple and Desktop'&&r.branch==='desktop')||(r.workflow==='ATE Windows website release'&&r.branch==='windows-compiler'))||!Number.isSafeInteger(r.run_id)||r.run_id<1||!/^[a-f0-9]{40}$/.test(r.source_sha)||!/^\d+\.\d+\.\d+$/.test(r.version))throw Error('Unexpected report');
+if(r.app!=='ATE'||!((r.workflow==='ATE Apple and Desktop'&&r.branch==='desktop')||(r.workflow==='ATE Windows website release'&&['windows-compiler','desktop'].includes(r.branch)))||!Number.isSafeInteger(r.run_id)||r.run_id<1||!/^[a-f0-9]{40}$/.test(r.source_sha)||!/^\d+\.\d+\.\d+$/.test(r.version))throw Error('Unexpected report');
 for(const k of ['windows_artifact_id','mac_artifact_id'])if(r[k]!==null&&(!Number.isSafeInteger(r[k])||r[k]<1))throw Error('Invalid artifact');
 JS
 # Verify only the relevant platform gates; unrelated jobs may still be running.

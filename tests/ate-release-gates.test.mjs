@@ -41,3 +41,14 @@ test('Mac recovery rejects missing or failed original native provenance',()=>{
   assert.throws(()=>verifyDesktopRelease(x.report,x.run,x.jobs,x.artifacts));
  }
 });
+
+test('the Windows-only release from desktop requires real shortcut verification',()=>{
+ const report={workflow:'ATE Windows website release',branch:'desktop',run_id:125,source_sha:'b'.repeat(40),windows_artifact_id:2,mac_artifact_id:null};
+ const run={id:125,head_sha:report.source_sha,head_branch:'desktop',name:report.workflow,path:'.github/workflows/windows-website.yml'};
+ const jobs=[{name:'browser',conclusion:'success'},{name:'windows',conclusion:'success',steps:[]}];
+ const artifacts=[{id:2,name:'ate-windows-x64',expired:false}];
+ assert.throws(()=>verifyDesktopRelease(report,run,jobs,artifacts),/Windows shortcut gate not passed/);
+ jobs[1].steps.push({name:'Verify clean install and repaired Windows shortcuts',conclusion:'success'});
+ assert.doesNotThrow(()=>verifyDesktopRelease(report,run,jobs,artifacts));
+ assert.throws(()=>verifyDesktopRelease({...report,mac_artifact_id:3},run,jobs,artifacts),/Windows-only/);
+});
