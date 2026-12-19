@@ -5,11 +5,11 @@
     "platform": "windows-x64",
     "version": "0.8.10",
     "build": 34,
-    "run_id": 50507078266,
-    "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
+    "run_id": 50541308148,
+    "source_sha": "2805eaa1db6ba150353013715328d1b8d2d5458c",
     "file": "ate-windows.exe",
-    "sha256": "185f0389c12c632f4af8d99164b3610092cc45be72a5828b15497171a820032a",
-    "bytes": 6615871,
+    "sha256": "7f9ab526abce372c9bccbe7eaaf00ae714e010e9e9d2ff160927af542e3fc986",
+    "bytes": 6617828,
     "signature": "unsigned",
     "verification": "ci-installed-and-launched",
     "optional_c_compiler": {
@@ -19,7 +19,7 @@
       "download_bytes": 191037046,
       "verification": "official-download-standard-headers-native-detection"
     },
-    "published_at": "2026-12-19T16:05:56.822Z"
+    "published_at": "2026-12-19T21:34:43.601Z"
   },
   "mac": {
     "app": "ATE",
