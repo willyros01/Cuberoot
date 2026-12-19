@@ -1,13 +1,13 @@
 {
   "app": "ATE",
   "channel": "signed-android-apk",
-  "version": "0.8.9",
-  "source_sha": "dcd4c522b81f02c33b634458332efbc012f5a789",
-  "run_id": 46249261200,
-  "artifact_id": 15305402761,
+  "version": "0.8.10",
+  "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
+  "run_id": 50507078266,
+  "artifact_id": 17317992925,
   "origin": "github-actions-artifact",
-  "apk_sha256": "60825f84a1d5af30739ffbf3ba44029dad4021575c6d14034986bff8613e6e84",
+  "apk_sha256": "ee57c3d447f19fb883b207f3471d7de5dda30000007e8eb7b543e724c77c6db8",
   "signer_sha256": "ef654829950fdf9d59f061c7b0fdc80358373a619fc02fa10480816e0665d6e4",
-  "apk_bytes": 7573983,
-  "published_at": "2026-11-29T10:01:20.367Z"
+  "apk_bytes": 8942204,
+  "published_at": "2026-12-19T16:05:33.898Z"
 }
