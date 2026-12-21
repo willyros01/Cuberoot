@@ -149,19 +149,26 @@ def add_manuals(entries, public, desktop):
 
 
 def verify_sources():
-    assert HEAD == LINUX_HEAD, "All four platforms must be built from exactly the same accepted commit."
+    if HEAD != LINUX_HEAD:
+        # Reuse passing Linux packages only if the newer desktop revision changes the
+        # iPad-only regression harness, never any shipped code or build configuration.
+        comparison = fetch_json(f"/compare/{LINUX_HEAD}...{HEAD}")
+        assert comparison["status"] == "ahead" and comparison["ahead_by"] == 1
+        assert comparison["merge_base_commit"]["sha"] == LINUX_HEAD
+        assert [(f["filename"], f["status"]) for f in comparison["files"]] == [("td-native/test-wizard-ipad.cjs", "modified")], "Linux and desktop production sources differ."
+        print("Verified Linux and desktop production source identical; only iPad test harness differs.", flush=True)
     deadline = time.monotonic() + 150 * 60
     while time.monotonic() < deadline:
         all_ready = True
-        for run_id in (DESKTOP_RUN, LINUX_RUN):
+        for run_id, expected_head in ((DESKTOP_RUN, HEAD), (LINUX_RUN, LINUX_HEAD)):
             run = fetch_json(f"/actions/runs/{run_id}")
-            assert run["head_branch"] == "td-0575-build" and run["head_sha"] == HEAD, "Build source mismatch"
+            assert run["head_branch"] == "td-0575-build" and run["head_sha"] == expected_head, "Build source mismatch"
             if run["status"] == "completed":
                 assert run["conclusion"] == "success", f"Build {run_id} did not pass; existing downloads left unchanged."
             else:
                 all_ready = False
         if all_ready:
-            print("Both release workflows passed on identical source.", flush=True)
+            print("Both release workflows passed on identical production source.", flush=True)
             return
         print("Waiting for both accepted build workflows.", flush=True)
         time.sleep(60)
