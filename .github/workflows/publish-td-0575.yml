@@ -20,8 +20,8 @@ jobs:
       - name: Publish the verified packages
         env:
           GH_TOKEN: ${{ github.token }}
-          TD_0575_DESKTOP_RUN: '50744956019'
-          TD_0575_LINUX_RUN: '50744956029'
-          TD_0575_ACCEPTED_HEAD: 'c1b9febb1102f3a951c5128ebb4d62e9cf894c20'
-          TD_0575_LINUX_HEAD: 'c1b9febb1102f3a951c5128ebb4d62e9cf894c20'
+          TD_0575_DESKTOP_RUN: '50746016999'
+          TD_0575_LINUX_RUN: '50746016988'
+          TD_0575_ACCEPTED_HEAD: '7afe54293a973f183e31e4550d2b94513b137ce0'
+          TD_0575_LINUX_HEAD: '7afe54293a973f183e31e4550d2b94513b137ce0'
         run: python3 build/publish-td-0575.py
