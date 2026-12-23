@@ -499,11 +499,16 @@ function restrictedDownloadsTab() {
         const read=async(path)=>{const r=await fetch(base+path,{cache:'no-store'});if(!r.ok)throw Error('Download storage not ready (HTTP '+r.status+')');return r;};
         const manifest=await (await read('manifest.json')).json();
         if(manifest.run!==Number(run)||!Array.isArray(manifest.files))throw Error('Invalid package manifest');
-        status.textContent=manifest.files.filter(f=>f.name.endsWith('.zip')).length+' of 16 installers ready to download. More will appear as published.';
-        const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04'],['Linux ARM64','td-installer-ubuntu-24.04-arm']];
+        status.textContent=manifest.files.filter(f=>/^td-(notarized-mac|installer-)[a-z0-9.-]*-(server|client|simulator|owner)\.zip$|^TD-[A-Za-z]+_.*_(amd64|arm64)\.deb$/.test(f.name)).length+' of 16 installers ready to download. More will appear as published.';
+        // TD 0.5.7.7: Linux packages are offered one by one (TD-Server_<version>_amd64.deb ...) with the
+        // Install Transport Desk launcher and script, so no unzip tool is needed on the Linux computer.
+        const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04','amd64'],['Linux ARM64','td-installer-ubuntu-24.04-arm','arm64']];
+        const linuxInstaller=['Install-Transport-Desk.desktop','install-transport-desk.sh'].map(n=>manifest.files.find(f=>f.name===n));
         const tileIcon=(name)=>{const svg=icon('doc','rd-icon');svg.replaceChildren();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=RD_ICONS[name]||RD_ICONS.doc;svg.append(...g.childNodes);return svg;};
         const addButton=(f,label,group,iconName)=>{
-          const meta=(f.version?'v'+f.version+' · ':'')+formatSize(f.bytes);
+          // One tile may download several files one after the other (the Linux installer is a launcher and a script).
+          const files=Array.isArray(f)?f:[f];
+          const meta=(files[0].version?'v'+files[0].version+' · ':'')+formatSize(files.reduce((n,x)=>n+x.bytes,0));
           const metaEl=el('span',{class:'rd-meta',text:meta});
           const actionEl=el('span',{class:'rd-action'},tileIcon('download'),el('span',{text:'Download'}));
           const bar=el('progress',{class:'rd-progress',max:'100',value:'0',hidden:true});
@@ -526,14 +531,16 @@ function restrictedDownloadsTab() {
               // Speed and time left (2026-12-22); a failed part is fetched again by itself, finished parts are kept.
               const speedText=(s)=>s&&s.bytesPerSecond>0?' · '+(s.bytesPerSecond/1048576).toFixed(1)+' MB/s'+(s.secondsLeft!=null?' · about '+(s.secondsLeft<60?Math.max(1,Math.round(s.secondsLeft))+' s':Math.round(s.secondsLeft/60)+' min')+' left':''):'';
               let retryNote='';
-              const data=await fetchRestrictedFile(base,f,(received,total,speed)=>{
-                const pct=Math.min(99,Math.floor(received/total*100));
-                setBusy('Downloading '+pct+'%'+speedText(speed),pct);status.textContent='Downloading '+label+' — '+pct+'%'+speedText(speed)+retryNote;
-              },()=>{
-                if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
-              },5,{onRetry:(part,attempt)=>{retryNote=' · a part stopped and is being fetched again (try '+attempt+' of 3)';}});
-              setBusy('Unlocking…',null);
-              await decrypt(data,f.name);
+              for(const one of files){
+                const data=await fetchRestrictedFile(base,one,(received,total,speed)=>{
+                  const pct=Math.min(99,Math.floor(received/total*100));
+                  setBusy('Downloading '+pct+'%'+speedText(speed),pct);status.textContent='Downloading '+label+(files.length>1?' ('+one.name+')':'')+' — '+pct+'%'+speedText(speed)+retryNote;
+                },()=>{
+                  if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
+                },5,{onRetry:(part,attempt)=>{retryNote=' · a part stopped and is being fetched again (try '+attempt+' of 3)';}});
+                setBusy('Unlocking…',null);
+                await decrypt(data,one.name);
+              }
               btn.classList.add('is-done');metaEl.textContent='Download started';
               finishTimer=setTimeout(()=>{btn.classList.remove('is-done');metaEl.textContent=meta;},8000);
             }catch(e){status.textContent='Download failed. Please try again. '+errorText(e);metaEl.textContent='Failed — try again';
@@ -542,13 +549,19 @@ function restrictedDownloadsTab() {
           });group.append(btn);
         };
         const roles=[['server','Server','server'],['client','Client','client'],['simulator','Simulator','simulator'],['owner','Owner utility','key']];
-        for(const [label,prefix] of platforms){
+        for(const [label,prefix,arch] of platforms){
           const grid=el('div',{class:'rd-grid'});
           for(const [role,roleLabel,iconName] of roles){
-            const f=manifest.files.find(f=>f.name===prefix+'-'+role+'.zip');
+            const pattern=arch?new RegExp('^TD-'+role[0].toUpperCase()+role.slice(1)+'_[0-9.+]+_'+arch+'\\.deb$'):null;
+            const f=(arch&&manifest.files.find(f=>pattern.test(f.name)))||manifest.files.find(f=>f.name===prefix+'-'+role+'.zip');   // older catalogs: Linux zips
             if(f)addButton(f,roleLabel,grid,iconName);
           }
-          if(grid.children.length)list.append(el('div',{class:'rd-card'},el('h2',{class:'rd-card-title'},tileIcon('platform'),el('span',{text:label})),grid));
+          const card=[el('h2',{class:'rd-card-title'},tileIcon('platform'),el('span',{text:label}))];
+          if(arch&&grid.children.length&&linuxInstaller.every(Boolean)){
+            addButton(linuxInstaller,'Installer (Install Transport Desk)',grid,'download');
+            card.push(el('p',{class:'rd-meta',text:'Download the installer and the apps you need. They all go to the same Downloads folder. Then double-click Install Transport Desk (GNOME: right-click install-transport-desk.sh, Properties, Executable as Program, then Run as a Program). It asks for your password in a terminal window.'}));
+          }
+          if(grid.children.length)list.append(el('div',{class:'rd-card'},...card,grid));
         }
         const manuals=manifest.files.filter(f=>f.name.endsWith('.pdf'));
         if(manuals.length){const grid=el('div',{class:'rd-grid rd-grid-one'});for(const f of manuals)addButton(f,'Installation and operations manual',grid,'doc');
