@@ -5,7 +5,7 @@ import { el, icon, hydrateIcons, formatDate, formatSize, connectionNotice } from
 import { GitHubRepo } from './github.js?v=1.3.0';
 import * as V from './vault.js?v=1.3.1';
 import { downloadsTab } from './downloads-admin.js?v=2.2.4';
-import { fetchRestrictedFile } from './restricted-download.js?v=2';
+import { fetchRestrictedFile } from './restricted-download.js?v=3';
 
 let restrictedDownloadQueue = Promise.resolve();
 
@@ -523,12 +523,15 @@ function restrictedDownloadsTab() {
             status.textContent='Connecting for '+label+'…';
             try{
               if(!state?.tdDownloads||!kek)throw Error('Unlock Publish first.');
-              const data=await fetchRestrictedFile(base,f,(received,total)=>{
+              // Speed and time left (2026-12-22); a failed part is fetched again by itself, finished parts are kept.
+              const speedText=(s)=>s&&s.bytesPerSecond>0?' · '+(s.bytesPerSecond/1048576).toFixed(1)+' MB/s'+(s.secondsLeft!=null?' · about '+(s.secondsLeft<60?Math.max(1,Math.round(s.secondsLeft))+' s':Math.round(s.secondsLeft/60)+' min')+' left':''):'';
+              let retryNote='';
+              const data=await fetchRestrictedFile(base,f,(received,total,speed)=>{
                 const pct=Math.min(99,Math.floor(received/total*100));
-                setBusy('Downloading '+pct+'%',pct);status.textContent='Downloading '+label+' — '+pct+'%';
+                setBusy('Downloading '+pct+'%'+speedText(speed),pct);status.textContent='Downloading '+label+' — '+pct+'%'+speedText(speed)+retryNote;
               },()=>{
                 if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
-              });
+              },5,{onRetry:(part,attempt)=>{retryNote=' · a part stopped and is being fetched again (try '+attempt+' of 3)';}});
               setBusy('Unlocking…',null);
               await decrypt(data,f.name);
               btn.classList.add('is-done');metaEl.textContent='Download started';
