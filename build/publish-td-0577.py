@@ -165,6 +165,7 @@ def verify_sources():
                                 or (name.startswith("td-native/test-") and name.endswith(".cjs"))
                                 or name.startswith("td-native/desktop/scripts/test-")
                                 or name == "td-native/desktop/scripts/find-selected.py"
+                                or name == "td-native/desktop/scripts/td-vm-tailscale.sh"
                                 or name == "td-native/desktop/scripts/copy-backup-to-vm.sh")
         shipped = [f["filename"] for f in comparison["files"] if not harness(f["filename"])]
         assert not shipped, "Linux and desktop production sources differ: " + ", ".join(shipped)
