@@ -5,7 +5,7 @@ import { el, icon, hydrateIcons, formatDate, formatSize, connectionNotice } from
 import { GitHubRepo } from './github.js?v=1.3.0';
 import * as V from './vault.js?v=1.3.1';
 import { downloadsTab } from './downloads-admin.js?v=2.2.4';
-import { fetchRestrictedFile } from './restricted-download.js?v=3';
+import { fetchRestrictedFile } from './restricted-download.js?v=4';
 
 let restrictedDownloadQueue = Promise.resolve();
 

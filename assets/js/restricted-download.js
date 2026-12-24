@@ -64,7 +64,8 @@ export async function fetchRestrictedFile(base, file, onProgress, checkAccess, c
   let offset = 0;
   let received = 0;
   const parts = file.parts.map(part => {
-    if (!/^[a-zA-Z0-9._-]+$/.test(part.path)) throw Error('Invalid file path');
+    // TD 0.5.7.7: Linux package names carry a '+' (TD-Server_0.5.7+7_amd64.deb); the address encodes it.
+    if (!/^[a-zA-Z0-9._+-]+$/.test(part.path)) throw Error('Invalid file path');
     if (!Number.isSafeInteger(part.bytes) || part.bytes <= 0 || offset + part.bytes > data.length)
       throw Error('Invalid part size');
     const target = data.subarray(offset, offset + part.bytes);
@@ -87,7 +88,7 @@ export async function fetchRestrictedFile(base, file, onProgress, checkAccess, c
         checkAccess();
         let counted = 0;
         try {
-          await fetchRestrictedPart(base + part.path, target, count => {
+          await fetchRestrictedPart(base + encodeURIComponent(part.path), target, count => {
             received += count - counted;
             counted = count;
             report();
