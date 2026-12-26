@@ -1,12 +1,12 @@
 {
   "app": "FIDUNIO",
   "channel": "android-fcm-beta",
-  "source_sha": "23e592afdffe1f42a20fec362a7ae4f54c474d7b",
-  "run_id": 51859269765,
-  "artifact_id": 17877222593,
+  "source_sha": "84537b711e99fd126f58870b30740e32eb95ab09",
+  "run_id": 51887312562,
+  "artifact_id": 17888191925,
   "origin": "github-actions-artifact",
-  "apk_sha256": "05ff093d0ac73637cdf4cb6123269892aa31ac344e04ccd4bda350f2d3b0965d",
+  "apk_sha256": "c291c9d6903586649e814b5d23fc18677e3dc00db18fca992629cace9a01716f",
   "signer_sha256": "fbff41947e477e0b4df65bd741b550d7b30d7b18636a47c10853d789c4937a1d",
-  "apk_bytes": 10204799,
-  "published_at": "2026-12-25T22:49:03.771Z"
+  "apk_bytes": 10206171,
+  "published_at": "2026-12-26T03:05:12.508Z"
 }
