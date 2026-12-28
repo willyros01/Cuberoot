@@ -468,7 +468,8 @@ function restrictedDownloadsTab() {
     });
     panel.append(el('p',{text:'One-time setup: click Enable. Your existing admin passphrase protects the download key.'}),button);
   } else {
-    const decrypt=async (bytes,name)=>{
+    const decrypt=async (bytes,file)=>{
+      const name=file.name;
       if (!state?.tdDownloads || !kek) throw Error('Unlock Publish first.');
       const privateKey=await crypto.subtle.importKey('jwk',state.tdDownloads.privateKey,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
       const data=bytes;
@@ -477,9 +478,12 @@ function restrictedDownloadsTab() {
       const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
       const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(384,396),additionalData:new TextEncoder().encode(name)},key,data.subarray(396));
       if(!state?.tdDownloads || !kek)throw Error('Publish was locked during download.');
+      const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',plain)), b=>b.toString(16).padStart(2,'0')).join('');
+      if(plain.byteLength!==file.bytes||digest!==file.sha256)throw Error('Downloaded package failed its SHA-256 check.');
+      const downloadName=/^install-transport-desk-(amd64|arm64)\.sh$/.test(name)?'install-transport-desk.sh':name;
       const url=URL.createObjectURL(new Blob([plain],{type:'application/octet-stream'}));
-      const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-      status.textContent='Download ready: '+name;
+      const a=document.createElement('a');a.href=url;a.download=downloadName;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      status.textContent='Download ready: '+downloadName;
     };
     const list=el('div',{class:'rd-list'});
     const refresh=async()=>{
@@ -503,7 +507,13 @@ function restrictedDownloadsTab() {
         // TD 0.5.7.7: Linux packages are offered one by one (TD-Server_<version>_amd64.deb ...) with the
         // Install Transport Desk launcher and script, so no unzip tool is needed on the Linux computer.
         const platforms=[['macOS Universal','td-notarized-mac'],['Windows x64','td-installer-windows-latest'],['Linux AMD64','td-installer-ubuntu-24.04','amd64'],['Linux ARM64','td-installer-ubuntu-24.04-arm','arm64']];
-        const linuxInstaller=['Install-Transport-Desk.desktop','install-transport-desk.sh'].map(n=>manifest.files.find(f=>f.name===n));
+        const linuxInstaller=arch=>{
+          const find=name=>manifest.files.find(f=>f.name===name);
+          const specific=find('install-transport-desk-'+arch+'.sh');
+          const launcher=find('Install-Transport-Desk.desktop');
+          const script=specific||find('install-transport-desk.sh');
+          return launcher&&script&&launcher.version===script.version?[launcher,script]:[];
+        };
         const tileIcon=(name)=>{const svg=icon('doc','rd-icon');svg.replaceChildren();const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=RD_ICONS[name]||RD_ICONS.doc;svg.append(...g.childNodes);return svg;};
         const addButton=(f,label,group,iconName)=>{
           // One tile may download several files one after the other (the Linux installer is a launcher and a script).
@@ -539,7 +549,7 @@ function restrictedDownloadsTab() {
                   if(!state?.tdDownloads||!kek)throw Error('Publish was locked.');
                 },5,{onRetry:(part,attempt)=>{retryNote=' · a part stopped and is being fetched again (try '+attempt+' of 3)';}});
                 setBusy('Unlocking…',null);
-                await decrypt(data,one.name);
+                await decrypt(data,one);
               }
               btn.classList.add('is-done');metaEl.textContent='Download started';
               finishTimer=setTimeout(()=>{btn.classList.remove('is-done');metaEl.textContent=meta;},8000);
@@ -557,8 +567,9 @@ function restrictedDownloadsTab() {
             if(f)addButton(f,roleLabel,grid,iconName);
           }
           const card=[el('h2',{class:'rd-card-title'},tileIcon('platform'),el('span',{text:label}))];
-          if(arch&&grid.children.length&&linuxInstaller.every(Boolean)){
-            addButton(linuxInstaller,'Installer (Install Transport Desk)',grid,'download');
+          const installer=arch?linuxInstaller(arch):[];
+          if(arch&&grid.children.length&&installer.length===2){
+            addButton(installer,'Installer (Install Transport Desk)',grid,'download');
             card.push(el('p',{class:'rd-meta',text:'Download the installer and the apps you need. They all go to the same Downloads folder. Then double-click Install Transport Desk (GNOME: right-click install-transport-desk.sh, Properties, Executable as Program, then Run as a Program). It asks for your password in a terminal window.'}));
           }
           if(grid.children.length)list.append(el('div',{class:'rd-card'},...card,grid));
