@@ -1,0 +1,26 @@
+name: Publish TD 0.5.7.8 to Restricted Downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-td-0578.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: td-one-click
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 210
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+      - name: Publish the verified packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TD_0578_DESKTOP_RUN: '52411623666'
+          TD_0578_LINUX_RUN: '52411623494'
+          TD_0578_ACCEPTED_HEAD: '3076af2121d8b58b7dcc9118b48fd2616fd30aad'
+        run: python3 build/publish-td-0578.py
