@@ -570,7 +570,7 @@ function restrictedDownloadsTab() {
           const installer=arch?linuxInstaller(arch):[];
           if(arch&&grid.children.length&&installer.length===2){
             addButton(installer,'Installer (Install Transport Desk)',grid,'download');
-            card.push(el('p',{class:'rd-meta',text:'Download the installer and the apps you need. They all go to the same Downloads folder. Then double-click Install Transport Desk (GNOME: right-click install-transport-desk.sh, Properties, Executable as Program, then Run as a Program). It asks for your password in a terminal window.'}));
+            card.push(el('p',{class:'rd-meta',text:'Download the installer for this architecture and the apps you need into the same folder. Replace old installer files (or use an empty folder) so the launcher starts the new script. Then double-click Install Transport Desk (GNOME: right-click install-transport-desk.sh, Properties, Executable as Program, then Run as a Program). It asks for your password in a terminal window.'}));
           }
           if(grid.children.length)list.append(el('div',{class:'rd-card'},...card,grid));
         }
