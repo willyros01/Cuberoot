@@ -20,6 +20,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 API = "https://api.github.com/repos/willyros01/transport-desk"
 DESKTOP_RUN = int(os.environ["TD_0578_DESKTOP_RUN"])
+MAC_RUN = int(os.environ["TD_0578_MAC_RUN"])
+MAC_HEAD = os.environ["TD_0578_MAC_HEAD"]
 LINUX_RUN = int(os.environ["TD_0578_LINUX_RUN"])
 HEAD = os.environ["TD_0578_ACCEPTED_HEAD"]
 LINUX_HEAD = HEAD
@@ -70,7 +72,7 @@ def passed(run_id, branch):
 
 
 def artifact_catalog(run_id, expected_head):
-    run = verified_linux_run() if run_id == LINUX_RUN else passed(run_id, "td-0578-release-candidate")
+    run = {LINUX_RUN: verified_linux_run, DESKTOP_RUN: verified_desktop_run, MAC_RUN: verified_mac_run}[run_id]()
     assert run["head_sha"] == expected_head, f"Run {run_id} does not match accepted source"
     artifacts = fetch_json(f"/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
     result = {}
@@ -193,11 +195,51 @@ def verified_linux_run():
     return run
 
 
+def verified_desktop_run():
+    run = fetch_json(f"/actions/runs/{DESKTOP_RUN}")
+    assert run["head_branch"] == "td-0578-release-candidate" and run["head_sha"] == HEAD
+    assert run["status"] == "completed" and run["conclusion"] == "cancelled"
+    jobs = fetch_json(f"/actions/runs/{DESKTOP_RUN}/jobs?per_page=100")["jobs"]
+    expected = {
+        "F-004 network recovery (ubuntu-24.04)": "success",
+        "F-004 network recovery (windows-latest)": "success",
+        "linux_amd64": "success",
+        "windows": "success",
+        "mac_universal": "cancelled",
+    }
+    assert len(jobs) == len(expected)
+    assert {j["name"]: j["conclusion"] for j in jobs} == expected
+    assert all(j["status"] == "completed" for j in jobs)
+    return run
+
+
+def verified_mac_run():
+    run = passed(MAC_RUN, "td-0578-mac-recovery")
+    assert run["head_sha"] == MAC_HEAD
+    assert run["path"].split("@")[0] == ".github/workflows/td-mac-recovery.yml"
+    jobs = fetch_json(f"/actions/runs/{MAC_RUN}/jobs?per_page=100")["jobs"]
+    assert len(jobs) == 1 and jobs[0]["name"] == "mac_universal"
+    assert jobs[0]["status"] == "completed" and jobs[0]["conclusion"] == "success"
+    steps = {step["name"]: step["conclusion"] for step in jobs[0]["steps"]}
+    assert steps["Verify exact previously accepted package source and architecture"] == "success"
+    assert steps["Install notarized universal candidates and validate together"] == "success"
+    comparison = fetch_json(f"/compare/{ACCEPTANCE_HEAD}...{MAC_HEAD}")
+    assert comparison["status"] == "ahead" and comparison["behind_by"] == 0
+    assert comparison["merge_base_commit"]["sha"] == ACCEPTANCE_HEAD
+    permitted = {".github/workflows/td-desktop.yml", ".github/workflows/td-mac-recovery.yml", "td-native/RELEASE-0578-STATUS.md"}
+    assert {f["filename"] for f in comparison["files"]} == permitted
+    assert all(f["status"] in ("modified", "added") for f in comparison["files"])
+    workflow = fetch_json(f"/contents/.github/workflows/td-mac-recovery.yml?ref={MAC_HEAD}")
+    source = base64.b64decode(workflow["content"]).decode()
+    assert "runs-on: xcode-27" in source and f"ref: {HEAD}" in source
+    return run
+
+
 def verify_sources():
-    desktop = passed(DESKTOP_RUN, "td-0578-release-candidate")
-    assert desktop["head_sha"] == HEAD, "Build source mismatch"
+    verified_desktop_run()
     verified_linux_run()
-    print("Desktop and Linux native packages verified on identical accepted source; corrected XFCE installed acceptance passed.", flush=True)
+    verified_mac_run()
+    print("Windows, Linux and recovered Mac native packages verified on identical accepted source; corrected XFCE installed acceptance passed.", flush=True)
 
 
 def checkpoint(stage, description):
@@ -243,6 +285,7 @@ def main():
     verify_sources()
     desktop = artifact_catalog(DESKTOP_RUN, HEAD)
     linux = artifact_catalog(LINUX_RUN, LINUX_HEAD)
+    mac = artifact_catalog(MAC_RUN, MAC_HEAD)
     repo = os.environ["GITHUB_REPOSITORY"]
     with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as directory:
         os.chdir(directory)
@@ -265,7 +308,7 @@ def main():
         old_linux.add("install-transport-desk.sh")
         wanted = desktop_wanted | linux_wanted
         assert desktop_wanted <= entries.keys()
-        if wanted <= entries.keys() and all(entries[name].get("version") == VERSION and entries[name].get("sourceRun") in (DESKTOP_RUN, LINUX_RUN) for name in wanted) and not (old_linux & entries.keys()) and len([name for name in entries if name.endswith(".pdf") and entries[name].get("version") == VERSION and entries[name].get("sourceRun") == DESKTOP_RUN]) == 5:
+        if wanted <= entries.keys() and all(entries[name].get("version") == VERSION and entries[name].get("sourceRun") == (MAC_RUN if name.startswith(MAC) else DESKTOP_RUN if name.startswith(WIN) else LINUX_RUN) for name in wanted) and not (old_linux & entries.keys()) and len([name for name in entries if name.endswith(".pdf") and entries[name].get("version") == VERSION and entries[name].get("sourceRun") == DESKTOP_RUN]) == 5:
             print("All sixteen installers, architecture-specific Linux installers and five manuals already show version 0.5.7.8.")
             verify_published_catalog(repo, target, manifest)
             return
@@ -274,7 +317,7 @@ def main():
         for prefix in (MAC, WIN):
             for role in ROLES:
                 key = f"{prefix}-{role}"
-                data = archive(desktop[key])
+                data = archive((mac if prefix == MAC else desktop)[key])
                 with zipfile.ZipFile(io.BytesIO(data)) as source:
                     if prefix == MAC:
                         reports = [name for name in source.namelist() if PurePosixPath(name).name == "notary.json"]
@@ -283,7 +326,7 @@ def main():
                     else:
                         expected = f"TD-{role.capitalize()}_{PACKAGE_VERSION}_x64-setup.exe"
                         assert [PurePosixPath(name).name for name in source.namelist() if name.endswith(".exe")] == [expected]
-                replace_file(entries, public, key + ".zip", data, DESKTOP_RUN)
+                replace_file(entries, public, key + ".zip", data, MAC_RUN if prefix == MAC else DESKTOP_RUN)
                 checkpoint(stage, f"Stage encrypted {key} {VERSION}")
 
         package_hashes = {}
@@ -337,6 +380,8 @@ def main():
         manifest["files"] = list(entries.values())
         manifest["head"] = HEAD
         manifest["linuxHead"] = LINUX_HEAD
+        manifest["macWorkflowHead"] = MAC_HEAD
+        manifest["macRun"] = MAC_RUN
         Path("manifest.json").write_text(json.dumps(manifest) + "\n")
         command("git", "add", "--", "manifest.json")
         checkpoint(stage, f"Publish all sixteen Transport Desk {VERSION} installers and the Linux installer")
