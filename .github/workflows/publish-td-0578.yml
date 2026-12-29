@@ -25,4 +25,6 @@ jobs:
           TD_0578_ACCEPTED_HEAD: '48a58429b34117c54ca5816bd470de15ec812c29'
           TD_0578_ACCEPTANCE_RUN: '52421967303'
           TD_0578_ACCEPTANCE_HEAD: '2716431116b50020987bc5935a0ff4aede45f22e'
+          TD_0578_MAC_RUN: '52440157761'
+          TD_0578_MAC_HEAD: '7b385b0ae74a557ad3a62786e6ebaee4032ae2f0'
         run: python3 build/publish-td-0578.py
