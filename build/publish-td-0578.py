@@ -23,6 +23,8 @@ DESKTOP_RUN = int(os.environ["TD_0578_DESKTOP_RUN"])
 LINUX_RUN = int(os.environ["TD_0578_LINUX_RUN"])
 HEAD = os.environ["TD_0578_ACCEPTED_HEAD"]
 LINUX_HEAD = HEAD
+ACCEPTANCE_RUN = int(os.environ["TD_0578_ACCEPTANCE_RUN"])
+ACCEPTANCE_HEAD = os.environ["TD_0578_ACCEPTANCE_HEAD"]
 MANUAL_NAME = "TD-Complete-Installation-and-Operations-0.5.7.8.pdf"
 VERSION = "0.5.7.8"
 PACKAGE_VERSION = "0.5.7+8"
@@ -68,7 +70,7 @@ def passed(run_id, branch):
 
 
 def artifact_catalog(run_id, expected_head):
-    run = passed(run_id, "td-0578-release-candidate")
+    run = verified_linux_run() if run_id == LINUX_RUN else passed(run_id, "td-0578-release-candidate")
     assert run["head_sha"] == expected_head, f"Run {run_id} does not match accepted source"
     artifacts = fetch_json(f"/actions/runs/{run_id}/artifacts?per_page=100")["artifacts"]
     result = {}
@@ -152,11 +154,50 @@ def add_manuals(entries, public, desktop):
             replace_file(entries, public, name, content, DESKTOP_RUN)
 
 
+def verified_linux_run():
+    run = fetch_json(f"/actions/runs/{LINUX_RUN}")
+    assert run["head_branch"] == "td-0578-release-candidate" and run["head_sha"] == HEAD
+    assert run["status"] == "completed" and run["conclusion"] in ("success", "failure")
+    jobs = fetch_json(f"/actions/runs/{LINUX_RUN}/jobs?per_page=100")["jobs"]
+    expected = {
+        "linux (ubuntu-24.04)": "success",
+        "linux (ubuntu-24.04-arm)": "success",
+        "Full lab run on macOS exported as a complete backup and an Owner backup (migration source)": "success",
+        "Ubuntu 24.04 AMD64 GNOME Files - fresh install by Run as a Program, Mac backup restored and used from another machine": "success",
+        "Ubuntu 24.04 ARM64 KDE Dolphin - fresh install by the Install launcher, Mac backup restored and used from another machine": "success",
+        "Ubuntu 24.04 AMD64 XFCE like the Oracle VM - upgrade from 0.5.7.6 by the Install launcher with data kept, Mac backup restored and used from another machine": run["conclusion"],
+    }
+    assert len(jobs) == len(expected)
+    assert {j["name"]: j["conclusion"] for j in jobs} == expected
+    assert all(j["status"] == "completed" for j in jobs)
+    # The only allowable failure is the superseded XFCE test. A separate
+    # successful installed acceptance over the original immutable packages is mandatory.
+    acceptance = passed(ACCEPTANCE_RUN, "td-0578-linux-acceptance")
+    assert acceptance["head_sha"] == ACCEPTANCE_HEAD
+    assert acceptance["path"].split("@")[0] == ".github/workflows/td-linux-reacceptance.yml"
+    jobs = fetch_json(f"/actions/runs/{ACCEPTANCE_RUN}/jobs?per_page=100")["jobs"]
+    assert len(jobs) == 1
+    assert jobs[0]["name"] == "Ubuntu 24.04 AMD64 XFCE - upgrade, managed lifecycle, restored Mac backup"
+    assert jobs[0]["status"] == "completed" and jobs[0]["conclusion"] == "success"
+    comparison = fetch_json(f"/compare/{HEAD}...{ACCEPTANCE_HEAD}")
+    assert comparison["status"] == "ahead" and comparison["behind_by"] == 0
+    assert comparison["merge_base_commit"]["sha"] == HEAD
+    permitted = {
+        ".github/workflows/td-linux.yml",
+        ".github/workflows/td-linux-reacceptance.yml",
+        "td-native/test-0576-linux-installed.cjs",
+        "td-native/RELEASE-0578-STATUS.md",
+    }
+    assert {f["filename"] for f in comparison["files"]} == permitted
+    assert all(f["status"] in ("modified", "added") for f in comparison["files"])
+    return run
+
+
 def verify_sources():
-    for run_id in (DESKTOP_RUN, LINUX_RUN):
-        run = passed(run_id, "td-0578-release-candidate")
-        assert run["head_sha"] == HEAD, "Build source mismatch"
-    print("Both release workflows passed on identical accepted source.", flush=True)
+    desktop = passed(DESKTOP_RUN, "td-0578-release-candidate")
+    assert desktop["head_sha"] == HEAD, "Build source mismatch"
+    verified_linux_run()
+    print("Desktop and Linux native packages verified on identical accepted source; corrected XFCE installed acceptance passed.", flush=True)
 
 
 def checkpoint(stage, description):
@@ -307,3 +348,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
