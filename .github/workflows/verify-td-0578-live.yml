@@ -1,0 +1,51 @@
+name: Verify live TD 0.5.7.8 Restricted Downloads
+on:
+  push:
+    branches: [td-0578-live-verification]
+    paths: ['.github/workflows/verify-td-0578-live.yml']
+permissions:
+  contents: read
+jobs:
+  verify-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployed admin JS and public encrypted catalog
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, pathlib, hashlib
+          root = 'https://cuberoot-systems.com'
+          api = 'https://api.github.com/repos/willyros01/Cuberoot'
+          branch = 'td-downloads-48081960917-458c9667c8962bb5'
+          def get(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'Cuberoot-release-verification','Cache-Control':'no-cache'})
+              with urllib.request.urlopen(req, timeout=30) as response: return response.read()
+          expected = pathlib.Path('assets/js/admin.js').read_bytes()
+          for attempt in range(12):
+              try:
+                  page=get(root+'/admin/?release-verification=0578')
+                  assert b'admin.js?v=2.2.19' in page, 'Live admin page is not at expected asset version'
+                  live=get(root+'/assets/js/admin.js?v=2.2.19')
+                  assert live==expected, 'Live admin JS bytes differ from accepted source'
+                  print('Live admin asset SHA-256:', hashlib.sha256(live).hexdigest(), flush=True)
+                  ref=json.loads(get(api+'/git/ref/heads/'+branch))
+                  commit=ref['object']['sha']
+                  manifest=json.loads(get('https://raw.githubusercontent.com/willyros01/Cuberoot/'+commit+'/manifest.json'))
+                  assert manifest['head']=='48a58429b34117c54ca5816bd470de15ec812c29'
+                  assert manifest['macRun']==52440157761
+                  assert len(manifest['files'])==24
+                  names={f['name'] for f in manifest['files']}
+                  assert all(f['version']=='0.5.7.8' for f in manifest['files'])
+                  assert len(names)==24
+                  assert {'install-transport-desk-amd64.sh','install-transport-desk-arm64.sh','Install-Transport-Desk.desktop'} <= names
+                  assert sum(n.endswith('.pdf') for n in names)==5
+                  assert sum(n.endswith(('.deb','.zip')) for n in names)==16
+                  print('PASS: live website serves exact new admin UI and retrieves the 24-file release catalog at',commit,flush=True)
+                  break
+              except Exception as e:
+                  print('Attempt',attempt+1, type(e).__name__, str(e),flush=True)
+                  if attempt==11: raise
+                  time.sleep(30)
+          PY
