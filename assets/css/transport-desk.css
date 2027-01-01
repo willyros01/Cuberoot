@@ -31,3 +31,4 @@
 .td-docs a { font-size: 17px; }
 @media (max-width: 980px) { .td-main { grid-template-columns: 1fr; } .td-grid { grid-template-columns: 1fr 1fr; } .td-docs { grid-template-columns: 1fr; } .td-title h1 { font-size: 42px; } }
 @media (max-width: 560px) { .td-grid { grid-template-columns: 1fr; } .td-title img { width: 72px; height: auto; } }
+.td-vh { font-size: 20px; margin: 26px 4px 10px; }
