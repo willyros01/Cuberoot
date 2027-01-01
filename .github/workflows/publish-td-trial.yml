@@ -43,7 +43,7 @@ jobs:
           for p in Windows Mac-Universal; do
             d="pkg/TD-Trial-$V-$p"; mkdir -p "$d/installers"
             k=win; [[ $p == Mac-Universal ]] && k=mac
-            for c in server client simulator; do find "art/$k-$c" -type f -exec cp {} "$d/installers/" \; ; done
+            for c in server client simulator; do find "art/$k-$c" -type f \( -name "*.exe" -o -name "*.dmg" \) -exec cp {} "$d/installers/" \; ; done
             docs "$d" "$p"
           done
           for a in amd64 arm64; do
