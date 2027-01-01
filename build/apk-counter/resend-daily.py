@@ -216,8 +216,14 @@ def main():
         raise RuntimeError("Verified report could not be created") from None
     # V2 is deliberately separate from the previously delivered incorrect
     # same-day-only email; each corrected reporting day is still duplicate-safe.
+    # Transport Desk trial downloads (own module; never blocks this report).
+    td_spec = importlib.util.spec_from_file_location("cuberoot_td_trial", Path(__file__).with_name("td_trial.py"))
+    td = importlib.util.module_from_spec(td_spec)
+    td_spec.loader.exec_module(td)
+    td_text, td_html = td.block()
+    html_body = build_html_report(report_body).replace("</main></body></html>", td_html + "</main></body></html>")
     accepted = send_email(key, "Cuberoot Download Clicks - " + date,
-                          report_body, "cuberoot-apk-daily-v3-" + date, html_body=build_html_report(report_body))
+                          report_body + td_text, "cuberoot-apk-daily-v3-" + date, html_body=html_body)
     print("PASS: Resend accepted " + date + " email ID=" + accepted)
     print("API acceptance is not proof of final inbox delivery.")
 
