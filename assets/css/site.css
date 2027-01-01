@@ -505,3 +505,4 @@ dialog::backdrop { background: rgba(42,50,66,.45); }
 @media (max-width: 900px) {
   .app-row .app-art { width: 30px; height: 30px; margin-top: 4px; }
 }
+.td-home { margin-bottom: 56px; }

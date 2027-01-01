@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self' https://formsubmit.co; form-action 'self' https://formsubmit.co; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Transport Desk — SAP transports, approved and imported</title>
+<meta name="description" content="Transport Desk moves SAP transports from request to production with approvals, company sign-in and ticket links. Nothing is installed in SAP. Free 90-day trial.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="assets/css/site.css?v=1.3.11">
+<link rel="stylesheet" href="assets/css/transport-desk.css?v=1">
+<script type="module" src="assets/js/transport-desk.js?v=1"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/logo.svg" alt="" width="46" height="35"><span>Cuberoot</span></a>
+<nav class="nav" id="site-nav" aria-label="Main">
+<a href="index.html#apps">Apps</a>
+<a href="transport-desk.html" aria-current="page">Transport Desk</a>
+<a href="then-and-now.html">Then &amp; Now</a>
+</nav>
+</div>
+</header>
+<main id="main">
+<section class="wrap td-hero">
+<div class="td-title">
+<img src="assets/img/td-logo.png" alt="" width="96" height="47">
+<div>
+<div class="eyebrow">For SAP teams</div>
+<h1>Transport Desk</h1>
+</div>
+</div>
+<p class="lead">SAP transports from request to production, with approvals, company sign-in and Jira or ServiceNow links. <b>Nothing is installed in SAP</b>: Transport Desk uses only standard SAP RFC calls, standard BAPIs and SAP's own transport tools.</p>
+</section>
+
+<section class="wrap td-main" aria-label="Video and trial request">
+<div class="td-video panel">
+<video controls preload="metadata" playsinline poster="downloads/td/transport-desk-video-poster.jpg" width="1280" height="720">
+<source src="downloads/td/transport-desk-video.mp4" type="video/mp4">
+</video>
+<p class="muted td-caption">2-minute overview · captions on screen</p>
+</div>
+
+<div class="td-form panel" id="request">
+<h2>Request a free 90-day trial</h2>
+<p class="muted">We email you a 90-day licence key and administrator key. Download the package for your computer below.</p>
+<form id="trial-form" novalidate>
+<label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+<label>Work email<input name="email" type="email" autocomplete="email" required maxlength="160"></label>
+<label>Company<input name="company" autocomplete="organization" required maxlength="160"></label>
+<label>Role<input name="role" maxlength="120" placeholder="For example SAP Basis lead"></label>
+<label>Computer for TD Server
+<select name="platform" required>
+<option value="">Choose…</option>
+<option>Windows</option><option>Mac</option><option>Linux AMD64</option><option>Linux ARM64</option>
+</select></label>
+<label>How you plan to try it
+<select name="scenario">
+<option>Lab only (simulator)</option>
+<option>Our SAP system</option>
+<option>Not sure yet</option>
+</select></label>
+<label>Message (optional)<textarea name="message" rows="3" maxlength="1500"></textarea></label>
+<input class="td-hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn btn-block" type="submit">Send request</button>
+<p class="td-status" id="trial-status" role="status" aria-live="polite"></p>
+</form>
+</div>
+</section>
+
+<section class="wrap td-downloads" id="downloads" aria-labelledby="dl-title">
+<div class="panel">
+<h2 id="dl-title">Download the trial</h2>
+<p class="muted">Each package holds TD Server, TD Client, TD Simulator (lab only), the installer and all the guides. Version 0.5.7.8. You need the licence key from your trial email to start it.</p>
+<div class="td-grid">
+<a class="td-dl" download href="https://github.com/willyros01/Cuberoot/releases/download/td-trial-0.5.7.8/TD-Trial-0.5.7.8-Windows.zip"><b>Windows</b><span>Windows 10 or 11 · 142 MB</span></a>
+<a class="td-dl" download href="https://github.com/willyros01/Cuberoot/releases/download/td-trial-0.5.7.8/TD-Trial-0.5.7.8-Mac-Universal.zip"><b>Mac</b><span>Apple silicon and Intel · notarized · 566 MB</span></a>
+<a class="td-dl" download href="https://github.com/willyros01/Cuberoot/releases/download/td-trial-0.5.7.8/TD-Trial-0.5.7.8-Linux-AMD64.zip"><b>Linux AMD64</b><span>Ubuntu 24.04, Intel/AMD · 330 MB</span></a>
+<a class="td-dl" download href="https://github.com/willyros01/Cuberoot/releases/download/td-trial-0.5.7.8/TD-Trial-0.5.7.8-Linux-ARM64.zip"><b>Linux ARM64</b><span>Ubuntu 24.04, ARM · 304 MB</span></a>
+</div>
+<p class="muted td-small">SHA-256 fingerprints: <a href="https://github.com/willyros01/Cuberoot/releases/download/td-trial-0.5.7.8/SHA256SUMS.txt">SHA256SUMS.txt</a></p>
+</div>
+</section>
+
+<section class="wrap td-downloads" id="docs" aria-labelledby="docs-title">
+<div class="panel">
+<h2 id="docs-title">Documentation</h2>
+<div class="td-docs">
+<div>
+<h3>Trial guides</h3>
+<ul>
+<li><a href="docs/td-trial/TD-Trial-Guide-Windows-0.5.7.8.pdf">Trial guide — Windows</a></li>
+<li><a href="docs/td-trial/TD-Trial-Guide-Mac-Universal-0.5.7.8.pdf">Trial guide — Mac</a></li>
+<li><a href="docs/td-trial/TD-Trial-Guide-Linux-AMD64-0.5.7.8.pdf">Trial guide — Linux AMD64 (installer and systemd services explained)</a></li>
+<li><a href="docs/td-trial/TD-Trial-Guide-Linux-ARM64-0.5.7.8.pdf">Trial guide — Linux ARM64 (installer and systemd services explained)</a></li>
+</ul>
+</div>
+<div>
+<h3>Manual and quick starts</h3>
+<ul>
+<li><a href="docs/td-trial/manual/TD-Complete-Installation-and-Operations-0.5.7.8.pdf">Complete installation and operations manual (97 pages)</a></li>
+<li><a href="docs/td-trial/manual/TD-Quick-Start-Administrator-0.5.7.8.pdf">Quick start — Administrator</a></li>
+<li><a href="docs/td-trial/manual/TD-Quick-Start-Requester-0.5.7.8.pdf">Quick start — Requester</a></li>
+<li><a href="docs/td-trial/manual/TD-Quick-Start-Approver-0.5.7.8.pdf">Quick start — Approver</a></li>
+<li><a href="docs/td-trial/manual/TD-Quick-Start-Mover-0.5.7.8.pdf">Quick start — Mover</a></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<div>© Wilfredo Rosales <span data-year>2027</span></div>
+<nav aria-label="Footer">
+<a href="index.html">Home</a>
+<a href="privacy.html">Privacy</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
