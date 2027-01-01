@@ -1,7 +1,7 @@
 name: Publish TD 0.5.7.8 90-day trial packages
 # Builds the four public trial zips from the exact 0.5.7.8 artifacts already published on Cuberoot
 # (Windows run 52416695938, Mac run 52440157761, Linux run 52416695917, head 48a5842) and attaches
-# them, with the guides and manuals, to the public release td-trial-0.5.7.8. Licences are NOT included:
+# them, with the guides and the customer edition of the manuals (no TD Owner sections), to the public release td-trial-0.5.7.8. Licences are NOT included:
 # each trial user receives a 90-day key from TD Owner after the request form.
 on:
   workflow_dispatch:
@@ -28,7 +28,6 @@ jobs:
           get 18111453013 mac-server;   get 18112591999 mac-client;   get 18112584367 mac-simulator
           get 18101432242 linux-amd64;  get 18100718873 inst-amd64
           get 18099464719 linux-arm64;  get 18101601198 inst-arm64
-          get 18100987788 manuals
       - name: Check the run heads match the published release
         run: |
           set -euo pipefail
@@ -39,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           out=$PWD/out; mkdir -p "$out"
-          docs(){ mkdir -p "$1/docs"; cp "docs/td-trial/TD-Trial-Guide-$2-$V.pdf" "$1/docs/"; find art/manuals -name 'TD-*.pdf' -exec cp {} "$1/docs/" \; ; }
+          docs(){ mkdir -p "$1/docs"; cp "docs/td-trial/TD-Trial-Guide-$2-$V.pdf" "$1/docs/"; cp docs/td-trial/manual/TD-*.pdf "$1/docs/"; }
           for p in Windows Mac-Universal; do
             d="pkg/TD-Trial-$V-$p"; mkdir -p "$d/installers"
             k=win; [[ $p == Mac-Universal ]] && k=mac
@@ -59,7 +58,7 @@ jobs:
           cd pkg
           for d in TD-Trial-*; do (cd "$d" && find . -type f | sort | sed "s|^\./|$d/|"); zip -q -r -X "$out/$d.zip" "$d"; done
           cp ../docs/td-trial/*.pdf "$out/"
-          find ../art/manuals -name 'TD-*.pdf' -exec cp {} "$out/" \;
+          cp ../docs/td-trial/manual/TD-*.pdf "$out/"
           cd "$out" && sha256sum * > SHA256SUMS.txt && ls -la && cat SHA256SUMS.txt
       - name: Publish the public release
         run: |
