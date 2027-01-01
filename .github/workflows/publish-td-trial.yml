@@ -1,0 +1,70 @@
+name: Publish TD 0.5.7.8 90-day trial packages
+# Builds the four public trial zips from the exact 0.5.7.8 artifacts already published on Cuberoot
+# (Windows run 52416695938, Mac run 52440157761, Linux run 52416695917, head 48a5842) and attaches
+# them, with the guides and manuals, to the public release td-trial-0.5.7.8. Licences are NOT included:
+# each trial user receives a 90-day key from TD Owner after the request form.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-td-trial
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      V: 0.5.7.8
+      TAG: td-trial-0.5.7.8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the published 0.5.7.8 artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p art && cd art
+          get(){ gh api "repos/willyros01/transport-desk/actions/artifacts/$1/zip" > "$2.zip"; mkdir -p "$2"; unzip -q "$2.zip" -d "$2"; rm "$2.zip"; echo "$2:"; find "$2" -type f | sed 's/^/  /'; }
+          get 18102780342 win-server;   get 18100933661 win-client;   get 18103190656 win-simulator
+          get 18111453013 mac-server;   get 18112591999 mac-client;   get 18112584367 mac-simulator
+          get 18101432242 linux-amd64;  get 18100718873 inst-amd64
+          get 18099464719 linux-arm64;  get 18101601198 inst-arm64
+          get 18100987788 manuals
+      - name: Check the run heads match the published release
+        run: |
+          set -euo pipefail
+          for r in 52416695938 52440157761 52416695917; do gh api repos/willyros01/transport-desk/actions/runs/$r --jq '[.id,.head_sha,.name]|@tsv'; done
+          test "$(gh api repos/willyros01/transport-desk/actions/runs/52416695917 --jq .head_sha)" = 48a58429b34117c54ca5816bd470de15ec812c29
+          test "$(gh api repos/willyros01/transport-desk/actions/runs/52416695938 --jq .head_sha)" = 48a58429b34117c54ca5816bd470de15ec812c29
+      - name: Assemble the four trial packages
+        run: |
+          set -euo pipefail
+          out=$PWD/out; mkdir -p "$out"
+          docs(){ mkdir -p "$1/docs"; cp "docs/td-trial/TD-Trial-Guide-$2-$V.pdf" "$1/docs/"; find art/manuals -name 'TD-*.pdf' -exec cp {} "$1/docs/" \; ; }
+          for p in Windows Mac-Universal; do
+            d="pkg/TD-Trial-$V-$p"; mkdir -p "$d/installers"
+            k=win; [[ $p == Mac-Universal ]] && k=mac
+            for c in server client simulator; do find "art/$k-$c" -type f -exec cp {} "$d/installers/" \; ; done
+            docs "$d" "$p"
+          done
+          for a in amd64 arm64; do
+            P=Linux-AMD64; [[ $a == arm64 ]] && P=Linux-ARM64
+            d="pkg/TD-Trial-$V-$P"; mkdir -p "$d"
+            find "art/linux-$a" -name '*.deb' -exec cp {} "$d/" \;
+            cp "art/inst-$a/install-transport-desk.sh" "$d/install-transport-desk-$a.sh"
+            cp "art/inst-$a/Install-Transport-Desk.desktop" "$d/"
+            chmod 755 "$d/install-transport-desk-$a.sh" "$d/Install-Transport-Desk.desktop"
+            test "$(ls "$d"/*.deb | wc -l)" = 3
+            docs "$d" "$P"
+          done
+          cd pkg
+          for d in TD-Trial-*; do (cd "$d" && find . -type f | sort | sed "s|^\./|$d/|"); zip -q -r -X "$out/$d.zip" "$d"; done
+          cp ../docs/td-trial/*.pdf "$out/"
+          find ../art/manuals -name 'TD-*.pdf' -exec cp {} "$out/" \;
+          cd "$out" && sha256sum * > SHA256SUMS.txt && ls -la && cat SHA256SUMS.txt
+      - name: Publish the public release
+        run: |
+          set -euo pipefail
+          notes="Transport Desk $V 90-day trial. Four packages (Windows, Mac universal, Linux AMD64, Linux ARM64), each with TD Server, TD Client, TD Simulator (lab only), the installer and the guides. A 90-day licence key is sent after the trial request form. SHA-256 fingerprints are in SHA256SUMS.txt."
+          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes --cleanup-tag
+          gh release create "$TAG" out/* --title "Transport Desk $V — 90-day trial" --notes "$notes" --target "$GITHUB_SHA"
+          gh release view "$TAG" --json assets --jq '.assets[]|[.name,.size]|@tsv'
