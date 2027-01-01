@@ -1,6 +1,6 @@
 // Transport Desk page: trial request form. Sends the request to Formspree, which emails it to the owner.
 // Formspree form (owner's account); the owner's email address is never on the website.
-const TRIAL_ENDPOINT = 'https://formspree.io/f/xnpapknv';
+const TRIAL_ENDPOINT = 'https://formspree.io/f/xnpvrwll';
 const form = document.getElementById('trial-form'), status = document.getElementById('trial-status');
 const say = (text, kind) => { status.textContent = text; status.className = 'td-status ' + (kind || ''); };
 form?.addEventListener('submit', async event => {
